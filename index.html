@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#09090b">
+  <title>Pobrefy</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="pobrefy_icon.svg">
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #18181b;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --green: #1db954;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .header {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .cover {
+      width: 180px;
+      height: 180px;
+      border-radius: 20px;
+      background: #000;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .track-info {
+      text-align: center;
+      width: 100%;
+    }
+
+    .track-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .track-artist {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .progress-area {
+      width: 100%;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .btn-sec {
+      background: #27272a;
+      color: var(--text);
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sec.active {
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .btn-play {
+      background: var(--green);
+      color: #000;
+      border: none;
+      border-radius: 50%;
+      width: 68px;
+      height: 68px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-play:active, .btn-sec:active {
+      transform: scale(0.95);
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">Pobrefy</div>
+
+  <div class="player-card">
+    <div class="cover">
+      <img src="pobrefy_icon.svg" alt="Capa">
+    </div>
+
+    <div class="track-info">
+      <div class="track-title" id="trackTitle">Como Tudo Deve Ser</div>
+      <div class="track-artist" id="trackArtist">Charlie Brown Jr.</div>
+    </div>
+
+    <div class="progress-area">
+      <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1">
+      <div class="time-row">
+        <span id="currentTime">0:00</span>
+        <span id="durationTime">0:00</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn-sec" id="btnBack" onclick="pular(-10)">-10s</button>
+      <button type="button" class="btn-play" id="btnPlay" onclick="alternarPlay()">▶</button>
+      <button type="button" class="btn-sec" id="btnLoop" onclick="alternarLoop()">Loop</button>
+    </div>
+  </div>
+
+  <div class="status-note" id="statusNote">Pronto para tocar em segundo plano</div>
+
+  <audio id="audioPlayer" src="Charlie%20Brown%20Jr%20-%20Como%20Tudo%20Deve%20Ser.mp3" preload="metadata"></audio>
+
+  <script>
+    const audio = document.getElementById('audioPlayer');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnLoop = document.getElementById('btnLoop');
+    const seekBar = document.getElementById('seekBar');
+    const currentTimeEl = document.getElementById('currentTime');
+    const durationTimeEl = document.getElementById('durationTime');
+    const statusNote = document.getElementById('statusNote');
+
+    function formatarTempo(segundos) {
+      if (!isFinite(segundos) || segundos < 0) return '0:00';
+      const min = Math.floor(segundos / 60);
+      const sec = Math.floor(segundos % 60);
+      return min + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    function configurarMediaSession() {
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: 'Como Tudo Deve Ser',
+          artist: 'Charlie Brown Jr.',
+          album: 'Pobrefy',
+          artwork: [
+            { src: 'pobrefy_icon.svg', sizes: '512x512', type: 'image/svg+xml' }
+          ]
+        });
+
+        navigator.mediaSession.setActionHandler('play', () => tocar());
+        navigator.mediaSession.setActionHandler('pause', () => pausar());
+        navigator.mediaSession.setActionHandler('seekbackward', () => pular(-10));
+        navigator.mediaSession.setActionHandler('seekforward', () => pular(10));
+      }
+    }
+
+    function tocar() {
+      audio.play().then(() => {
+        btnPlay.textContent = '❚❚';
+        statusNote.textContent = 'Tocando (pode apagar a tela)';
+        configurarMediaSession();
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = 'playing';
+        }
+      }).catch((err) => {
+        statusNote.textContent = 'Erro ao tocar: ' + err.message;
+      });
+    }
+
+    function pausar() {
+      audio.pause();
+      btnPlay.textContent = '▶';
+      statusNote.textContent = 'Pausado';
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'paused';
+      }
+    }
+
+    function alternarPlay() {
+      if (audio.paused) {
+        tocar();
+      } else {
+        pausar();
+      }
+    }
+
+    function pular(segundos) {
+      audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + segundos));
+    }
+
+    function alternarLoop() {
+      audio.loop = !audio.loop;
+      btnLoop.classList.toggle('active', audio.loop);
+      statusNote.textContent = audio.loop ? 'Repetição ativada' : 'Repetição desativada';
+    }
+
+    audio.addEventListener('loadedmetadata', () => {
+      seekBar.max = audio.duration || 100;
+      durationTimeEl.textContent = formatarTempo(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      seekBar.value = audio.currentTime;
+      currentTimeEl.textContent = formatarTempo(audio.currentTime);
+    });
+
+    audio.addEventListener('ended', () => {
+      if (!audio.loop) {
+        btnPlay.textContent = '▶';
+        statusNote.textContent = 'Finalizado';
+      }
+    });
+
+    seekBar.addEventListener('input', () => {
+      audio.currentTime = seekBar.value;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

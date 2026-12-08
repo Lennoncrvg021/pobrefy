@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" ry="112" fill="#009099"/>
+  <g fill="#FFFFFF" transform="translate(13, 4)">
+    <!-- Note head -->
+    <ellipse cx="182" cy="344" rx="54" ry="40" transform="rotate(-22 182 344)"/>
+    <!-- Stem + seamless angled top & curved flag into cable -->
+    <path d="M 200 344 L 200 116 C 200 110, 206 108, 212 112 C 254 136, 336 164, 342 214 L 324 214 C 318 182, 268 164, 232 156 L 232 344 Z"/>
+    <!-- 3.5mm Plug collar -->
+    <rect x="320" y="210" width="26" height="16" rx="4"/>
+    <!-- 3.5mm Plug grip -->
+    <rect x="312" y="222" width="42" height="54" rx="7"/>
+    <!-- Shaft: sleeve -->
+    <rect x="324" y="281" width="18" height="22" rx="1.5"/>
+    <!-- Shaft: ring -->
+    <rect x="324" y="309" width="18" height="16" rx="1.5"/>
+    <!-- Shaft: tip -->
+    <path d="M 326 331 H 340 V 344 C 343.5 348 343.5 358 333 360 C 322.5 358 322.5 348 326 344 Z"/>
+  </g>
+</svg>
