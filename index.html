@@ -57,6 +57,23 @@
       color: var(--green);
     }
 
+    .header-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .header-author {
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.45);
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+
+    .btn-small {
+    }
+
     .btn-small {
       background: var(--surface);
       color: var(--muted);
@@ -527,7 +544,10 @@
 <body>
 
   <div class="header">
-    <span class="header-title">Pobrefy</span>
+    <div class="header-brand">
+      <span class="header-title">Pobrefy</span>
+      <span class="header-author">by Haze</span>
+    </div>
     <button type="button" class="btn-small" onclick="toggleApiConfig()">API</button>
   </div>
 
