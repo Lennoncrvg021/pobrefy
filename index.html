@@ -49,6 +49,12 @@
       align-items: center;
     }
 
+    .header-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
     .header-title {
       font-size: 0.92rem;
       font-weight: 800;
@@ -57,21 +63,12 @@
       color: var(--green);
     }
 
-    .header-brand {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-
     .header-author {
       font-size: 0.65rem;
       font-weight: 500;
       color: rgba(255, 255, 255, 0.45);
       letter-spacing: 0.02em;
       text-transform: none;
-    }
-
-    .btn-small {
     }
 
     .btn-small {
@@ -90,8 +87,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
-      gap: 6px;
+      padding: 12px;
+      gap: 10px;
       flex-direction: column;
     }
 
@@ -102,6 +99,26 @@
     .api-box label {
       font-size: 0.72rem;
       color: var(--muted);
+    }
+
+    .backup-row {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-backup {
+      flex: 1;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
     }
 
     .search-bar {
@@ -272,7 +289,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 10px;
       width: 100%;
     }
 
@@ -281,19 +298,21 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 50%;
-      width: 44px;
-      height: 44px;
-      font-size: 0.85rem;
+      width: 40px;
+      height: 40px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .btn-sec.active {
       color: var(--green);
       border-color: var(--green);
+      background: rgba(29, 185, 84, 0.12);
     }
 
     .btn-play {
@@ -301,14 +320,15 @@
       color: #000;
       border: none;
       border-radius: 50%;
-      width: 60px;
-      height: 60px;
-      font-size: 1.35rem;
+      width: 58px;
+      height: 58px;
+      font-size: 1.3rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .btn-play:active, .btn-sec:active, .btn-icon-box:active {
@@ -360,6 +380,7 @@
       display: none;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -369,6 +390,23 @@
 
     .playlist-header-bar.show {
       display: flex;
+    }
+
+    .playlist-header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-dl-all {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .btn-del-pl {
@@ -548,7 +586,7 @@
       <span class="header-title">Pobrefy</span>
       <span class="header-author">by Haze</span>
     </div>
-    <button type="button" class="btn-small" onclick="toggleApiConfig()">API</button>
+    <button type="button" class="btn-small" onclick="toggleApiConfig()">API / Backup</button>
   </div>
 
   <div class="api-box" id="apiBox">
@@ -556,6 +594,12 @@
     <div class="search-bar">
       <input type="text" id="apiUrlInput">
       <button type="button" class="btn-primary" onclick="salvarApiUrl()">Salvar</button>
+    </div>
+
+    <div class="backup-row">
+      <button type="button" class="btn-backup" onclick="exportarBiblioteca()">↑ Exportar Playlists</button>
+      <button type="button" class="btn-backup" onclick="document.getElementById('importFileInput').click()">↓ Importar Playlists</button>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="importarBiblioteca(event)">
     </div>
   </div>
 
@@ -590,6 +634,7 @@
     </div>
 
     <div class="controls">
+      <button type="button" class="btn-sec" id="btnShuffle" title="Modo Aleatório" onclick="alternarShuffle()">🔀</button>
       <button type="button" class="btn-sec" title="Anterior" onclick="tocarAnterior()">⏮</button>
       <button type="button" class="btn-sec" title="Voltar 10s" onclick="pular(-10)">-10s</button>
       <button type="button" class="btn-play" id="btnPlay" onclick="alternarPlay()">▶</button>
@@ -603,8 +648,11 @@
   <div class="tabs-bar" id="tabsBar"></div>
 
   <div class="playlist-header-bar" id="playlistHeaderBar">
-    <span id="playlistHeaderTitle">Playlist</span>
-    <button type="button" class="btn-del-pl" onclick="excluirPlaylistAtual()">Excluir Playlist</button>
+    <span id="playlistHeaderTitle" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Lista</span>
+    <div class="playlist-header-actions">
+      <button type="button" class="btn-dl-all" id="btnDlAll" onclick="baixarListaInteira()">↓ Baixar Tudo</button>
+      <button type="button" class="btn-del-pl" id="btnDelPl" onclick="excluirPlaylistAtual()">Excluir</button>
+    </div>
   </div>
 
   <div class="list-container" id="listContainer"></div>
@@ -625,10 +673,12 @@
     const STORAGE_LAST_TRACK = 'pobrefy_ultima_musica';
     const STORAGE_LIBRARY = 'pobrefy_biblioteca_v1';
     const OFFLINE_CACHE_NAME = 'pobrefy-offline-audio';
+    const STREAM_CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 horas de validade em memória
 
     const audio = document.getElementById('audioPlayer');
     const btnPlay = document.getElementById('btnPlay');
     const btnLoop = document.getElementById('btnLoop');
+    const btnShuffle = document.getElementById('btnShuffle');
     const btnFavAtual = document.getElementById('btnFavAtual');
     const btnDlAtual = document.getElementById('btnDlAtual');
     const seekBar = document.getElementById('seekBar');
@@ -642,6 +692,8 @@
     const listContainer = document.getElementById('listContainer');
     const playlistHeaderBar = document.getElementById('playlistHeaderBar');
     const playlistHeaderTitle = document.getElementById('playlistHeaderTitle');
+    const btnDlAll = document.getElementById('btnDlAll');
+    const btnDelPl = document.getElementById('btnDelPl');
 
     let apiBaseUrl = localStorage.getItem('pobrefy_api_url') || DEFAULT_API_URL;
     document.getElementById('apiUrlInput').value = apiBaseUrl;
@@ -656,12 +708,18 @@
     let abaAtiva = 'busca';
     let filaAtual = [];
     let indiceFila = -1;
+    let historicoIndices = [];
+    let modoAleatorio = false;
     let faixaAtual = null;
     let faixaParaAdicionarModal = null;
     let blobUrlAtual = null;
     let baixandoIds = new Set();
+    let baixandoEmLote = false;
 
-    // Pede ao Android/Chrome para proteger o armazenamento offline contra limpeza automática
+    // Cache de URLs de stream pré-carregadas: { [videoId]: { data, timestamp } }
+    const streamCache = new Map();
+    const preloadEmAndamento = new Set();
+
     if (navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().catch(() => {});
     }
@@ -675,32 +733,12 @@
       return biblioteca.offline.some((m) => m.id === id);
     }
 
-    async function toggleOfflineItem(item) {
-      if (!item || !item.id) {
-        statusNote.textContent = 'Selecione uma música primeiro.';
-        return;
-      }
+    async function salvarFaixaNoCacheOffline(item) {
+      if (!item || !item.id || isOffline(item.id)) return true;
 
-      if (baixandoIds.has(item.id)) return;
-
-      // Se já está salva offline, pergunta se deseja remover para liberar espaço
-      if (isOffline(item.id)) {
-        if (!confirm(`Remover "${item.titulo}" do armazenamento offline?`)) return;
-        try {
-          const cache = await caches.open(OFFLINE_CACHE_NAME);
-          await cache.delete(offlineCacheKey(item.id));
-        } catch (e) {}
-        biblioteca.offline = biblioteca.offline.filter((m) => m.id !== item.id);
-        statusNote.textContent = 'Removida do modo offline.';
-        salvarBiblioteca();
-        return;
-      }
-
-      // Baixa o áudio da API e guarda no CacheStorage interno do app
       baixandoIds.add(item.id);
       renderizarLista();
       atualizarBotoesAtuais();
-      statusNote.textContent = `Baixando "${item.titulo}" para modo offline...`;
 
       try {
         const resp = await fetch(`${apiBaseUrl}/download/${item.id}`);
@@ -723,14 +761,65 @@
           artista: item.artista,
           capa: item.capa
         });
-
-        statusNote.textContent = 'Salva no app! Disponível sem internet.';
+        return true;
       } catch (err) {
-        statusNote.textContent = 'Erro ao salvar offline. Verifique se o PC está ligado.';
+        return false;
       } finally {
         baixandoIds.delete(item.id);
         salvarBiblioteca();
       }
+    }
+
+    async function toggleOfflineItem(item) {
+      if (!item || !item.id) {
+        statusNote.textContent = 'Selecione uma música primeiro.';
+        return;
+      }
+      if (baixandoIds.has(item.id)) return;
+
+      if (isOffline(item.id)) {
+        if (!confirm(`Remover "${item.titulo}" do armazenamento offline?`)) return;
+        try {
+          const cache = await caches.open(OFFLINE_CACHE_NAME);
+          await cache.delete(offlineCacheKey(item.id));
+        } catch (e) {}
+        biblioteca.offline = biblioteca.offline.filter((m) => m.id !== item.id);
+        statusNote.textContent = 'Removida do modo offline.';
+        salvarBiblioteca();
+        return;
+      }
+
+      statusNote.textContent = `Baixando "${item.titulo}" para modo offline...`;
+      const ok = await salvarFaixaNoCacheOffline(item);
+      statusNote.textContent = ok
+        ? 'Salva no app! Disponível sem internet.'
+        : 'Erro ao salvar offline. Verifique se o PC está ligado.';
+    }
+
+    async function baixarListaInteira() {
+      if (baixandoEmLote) return;
+      const lista = obterListaDaAbaAtual();
+      const pendentes = lista.filter((item) => !isOffline(item.id));
+
+      if (pendentes.length === 0) {
+        statusNote.textContent = 'Todas as músicas desta lista já estão salvas offline!';
+        return;
+      }
+
+      baixandoEmLote = true;
+      btnDlAll.textContent = 'Baixando...';
+      let salvas = 0;
+
+      for (let i = 0; i < pendentes.length; i++) {
+        const item = pendentes[i];
+        statusNote.textContent = `Baixando ${i + 1} de ${pendentes.length}: ${item.titulo}`;
+        const ok = await salvarFaixaNoCacheOffline(item);
+        if (ok) salvas++;
+      }
+
+      baixandoEmLote = false;
+      btnDlAll.textContent = '↓ Baixar Tudo';
+      statusNote.textContent = `Concluído: ${salvas} de ${pendentes.length} músicas salvas offline!`;
     }
 
     async function obterAudioOfflineBlobUrl(id) {
@@ -768,6 +857,73 @@
       atualizarBotoesAtuais();
       renderizarAbas();
       renderizarLista();
+    }
+
+    // Exportar e Importar Backup JSON
+    function exportarBiblioteca() {
+      const payload = {
+        app: 'Pobrefy',
+        versao: 1,
+        exportado_em: new Date().toISOString(),
+        favoritos: biblioteca.favoritos,
+        playlists: biblioteca.playlists
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pobrefy-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      statusNote.textContent = 'Backup das playlists exportado!';
+    }
+
+    function importarBiblioteca(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const dados = JSON.parse(e.target.result);
+          let novasFavs = 0;
+          let novasPls = 0;
+
+          if (Array.isArray(dados.favoritos)) {
+            dados.favoritos.forEach((item) => {
+              if (item && item.id && !isFavorito(item.id)) {
+                biblioteca.favoritos.push(item);
+                novasFavs++;
+              }
+            });
+          }
+
+          if (dados.playlists && typeof dados.playlists === 'object') {
+            Object.entries(dados.playlists).forEach(([nome, faixas]) => {
+              if (!Array.isArray(faixas)) return;
+              if (!biblioteca.playlists[nome]) {
+                biblioteca.playlists[nome] = [];
+                novasPls++;
+              }
+              faixas.forEach((item) => {
+                if (item && item.id && !biblioteca.playlists[nome].some((m) => m.id === item.id)) {
+                  biblioteca.playlists[nome].push(item);
+                }
+              });
+            });
+          }
+
+          salvarBiblioteca();
+          toggleApiConfig();
+          statusNote.textContent = `Importado: +${novasFavs} favoritas e +${novasPls} playlists!`;
+        } catch (err) {
+          statusNote.textContent = 'Arquivo de backup inválido.';
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
     }
 
     function isFavorito(id) {
@@ -1014,15 +1170,21 @@
 
     function renderizarLista() {
       listContainer.innerHTML = '';
+      const lista = obterListaDaAbaAtual();
 
       if (abaAtiva.startsWith('pl:')) {
         playlistHeaderBar.classList.add('show');
         playlistHeaderTitle.textContent = 'Playlist: ' + abaAtiva.slice(3);
+        btnDelPl.style.display = 'inline-block';
+        btnDlAll.style.display = lista.length > 0 ? 'inline-block' : 'none';
+      } else if (abaAtiva === 'favoritos' && lista.length > 0) {
+        playlistHeaderBar.classList.add('show');
+        playlistHeaderTitle.textContent = 'Músicas Favoritas';
+        btnDelPl.style.display = 'none';
+        btnDlAll.style.display = 'inline-block';
       } else {
         playlistHeaderBar.classList.remove('show');
       }
-
-      const lista = obterListaDaAbaAtual();
 
       if (lista.length === 0) {
         let msg = 'Nenhuma música nesta lista ainda.';
@@ -1049,6 +1211,7 @@
         main.onclick = () => {
           filaAtual = [...lista];
           indiceFila = index;
+          historicoIndices = [index];
           carregarStream(item, true);
         };
 
@@ -1127,8 +1290,63 @@
       }
     }
 
+    async function buscarDadosStreamComCache(videoId) {
+      const emCache = streamCache.get(videoId);
+      if (emCache && (Date.now() - emCache.timestamp) < STREAM_CACHE_TTL_MS) {
+        return emCache.data;
+      }
+      const resp = await fetch(`${apiBaseUrl}/stream/${videoId}`);
+      const data = await resp.json();
+      if (data && data.audio_url) {
+        streamCache.set(videoId, { data, timestamp: Date.now() });
+      }
+      return data;
+    }
+
+    function calcularProximoIndice(registrarHistorico = false) {
+      if (filaAtual.length === 0) return -1;
+      if (filaAtual.length === 1) return 0;
+
+      if (modoAleatorio) {
+        const candidatos = [];
+        for (let i = 0; i < filaAtual.length; i++) {
+          if (i !== indiceFila && !historicoIndices.includes(i)) {
+            candidatos.push(i);
+          }
+        }
+        if (candidatos.length === 0) {
+          if (registrarHistorico) historicoIndices = [indiceFila];
+          for (let i = 0; i < filaAtual.length; i++) {
+            if (i !== indiceFila) candidatos.push(i);
+          }
+        }
+        return candidatos[Math.floor(Math.random() * candidatos.length)];
+      }
+
+      return (indiceFila + 1) % filaAtual.length;
+    }
+
+    let proximoIndicePrecalculado = -1;
+
+    function precarregarProximaFaixa() {
+      if (filaAtual.length <= 1) return;
+      if (proximoIndicePrecalculado < 0 || proximoIndicePrecalculado >= filaAtual.length) {
+        proximoIndicePrecalculado = calcularProximoIndice(false);
+      }
+      const proxima = filaAtual[proximoIndicePrecalculado];
+      if (!proxima || !proxima.id || isOffline(proxima.id)) return;
+      if (streamCache.has(proxima.id) || preloadEmAndamento.has(proxima.id)) return;
+
+      preloadEmAndamento.add(proxima.id);
+      buscarDadosStreamComCache(proxima.id)
+        .catch(() => {})
+        .finally(() => preloadEmAndamento.delete(proxima.id));
+    }
+
     async function carregarStream(item, autoPlay = true) {
-      // 1. Verifica primeiro se a música já está salva no armazenamento offline do app
+      proximoIndicePrecalculado = -1;
+
+      // 1. Verifica primeiro se está salva offline
       const localUrl = await obterAudioOfflineBlobUrl(item.id);
       if (localUrl) {
         faixaAtual = {
@@ -1152,16 +1370,20 @@
         if (autoPlay) {
           tocar(true);
         }
+        precarregarProximaFaixa();
         return;
       }
 
-      // 2. Se não estiver offline, busca o stream na API do PC
-      statusNote.textContent = 'Carregando áudio...';
-      try {
-        const resp = await fetch(`${apiBaseUrl}/stream/${item.id}`);
-        const data = await resp.json();
+      // 2. Busca stream (usando cache em memória se já foi pré-carregado)
+      const jaEstavaEmCache = streamCache.has(item.id);
+      if (!jaEstavaEmCache) {
+        statusNote.textContent = 'Carregando áudio...';
+      }
 
-        if (!data.audio_url) {
+      try {
+        const data = await buscarDadosStreamComCache(item.id);
+
+        if (!data || !data.audio_url) {
           statusNote.textContent = 'Não foi possível obter o áudio.';
           return;
         }
@@ -1187,9 +1409,22 @@
         if (autoPlay) {
           tocar(false);
         }
+        precarregarProximaFaixa();
       } catch (err) {
+        streamCache.delete(item.id);
         statusNote.textContent = 'Sem conexão com o PC. Use a aba Offline para ouvir sem internet.';
       }
+    }
+
+    function alternarShuffle() {
+      modoAleatorio = !modoAleatorio;
+      btnShuffle.classList.toggle('active', modoAleatorio);
+      proximoIndicePrecalculado = -1;
+      if (modoAleatorio && indiceFila >= 0) {
+        historicoIndices = [indiceFila];
+      }
+      statusNote.textContent = modoAleatorio ? 'Modo aleatório ativado' : 'Modo aleatório desativado';
+      precarregarProximaFaixa();
     }
 
     function tocarProxima() {
@@ -1198,12 +1433,19 @@
         if (lista.length > 0) {
           filaAtual = [...lista];
           indiceFila = 0;
+          historicoIndices = [0];
         } else {
           statusNote.textContent = 'Nenhuma fila ativa para avançar.';
           return;
         }
       } else {
-        indiceFila = (indiceFila + 1) % filaAtual.length;
+        const prox = proximoIndicePrecalculado >= 0
+          ? proximoIndicePrecalculado
+          : calcularProximoIndice(true);
+        indiceFila = prox;
+        if (!historicoIndices.includes(prox)) {
+          historicoIndices.push(prox);
+        }
       }
       carregarStream(filaAtual[indiceFila], true);
     }
@@ -1217,7 +1459,12 @@
         audio.currentTime = 0;
         return;
       }
-      indiceFila = (indiceFila - 1 + filaAtual.length) % filaAtual.length;
+      if (modoAleatorio && historicoIndices.length > 1) {
+        historicoIndices.pop();
+        indiceFila = historicoIndices[historicoIndices.length - 1];
+      } else {
+        indiceFila = (indiceFila - 1 + filaAtual.length) % filaAtual.length;
+      }
       carregarStream(filaAtual[indiceFila], true);
     }
 
@@ -1268,6 +1515,12 @@
           navigator.mediaSession.playbackState = 'playing';
         }
       }).catch((err) => {
+        // Se uma URL em cache expirou antes da hora, limpa o cache e busca uma nova
+        if (faixaAtual && streamCache.has(faixaAtual.id)) {
+          streamCache.delete(faixaAtual.id);
+          carregarStream(faixaAtual, true);
+          return;
+        }
         statusNote.textContent = 'Erro ao tocar: ' + err.message;
       });
     }
@@ -1304,6 +1557,10 @@
     audio.addEventListener('timeupdate', () => {
       seekBar.value = audio.currentTime;
       currentTimeEl.textContent = formatarTempo(audio.currentTime);
+      // Garante pré-carregamento da próxima faixa faltando 20s para terminar
+      if (audio.duration && (audio.duration - audio.currentTime) < 20) {
+        precarregarProximaFaixa();
+      }
     });
 
     audio.addEventListener('ended', () => {
