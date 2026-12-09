@@ -291,13 +291,13 @@
 
   <div class="header">
     <span class="header-title">Pobrefy</span>
-    <button type="button" class="btn-api" onclick="toggleApiConfig()">Configurar API</button>
+    <button type="button" class="btn-api" onclick="toggleApiConfig()">API</button>
   </div>
 
   <div class="api-box" id="apiBox">
-    <label for="apiUrlInput">URL do seu servidor FastAPI (ex: http://192.168.0.10:8000 ou Render)</label>
+    <label for="apiUrlInput">URL do servidor FastAPI</label>
     <div class="search-bar">
-      <input type="text" id="apiUrlInput" placeholder="http://192.168.0.10:8000">
+      <input type="text" id="apiUrlInput">
       <button type="button" class="btn-search" onclick="salvarApiUrl()">Salvar</button>
     </div>
   </div>
@@ -315,8 +315,8 @@
     </div>
 
     <div class="track-info">
-      <div class="track-title" id="trackTitle">Como Tudo Deve Ser</div>
-      <div class="track-artist" id="trackArtist">Charlie Brown Jr.</div>
+      <div class="track-title" id="trackTitle">Nenhuma música selecionada</div>
+      <div class="track-artist" id="trackArtist">Busque algo acima para começar</div>
     </div>
 
     <div class="progress-area">
@@ -334,11 +334,14 @@
     </div>
   </div>
 
-  <div class="status-note" id="statusNote">Pronto para tocar em segundo plano</div>
+  <div class="status-note" id="statusNote">Pronto para buscar</div>
 
-  <audio id="audioPlayer" src="Charlie%20Brown%20Jr%20-%20Como%20Tudo%20Deve%20Ser.mp3" preload="metadata"></audio>
+  <audio id="audioPlayer" preload="metadata"></audio>
 
   <script>
+    const DEFAULT_API_URL = 'https://raze-pc.tail4f58d9.ts.net';
+    const STORAGE_LAST_TRACK = 'pobrefy_ultima_musica';
+
     const audio = document.getElementById('audioPlayer');
     const btnPlay = document.getElementById('btnPlay');
     const btnLoop = document.getElementById('btnLoop');
@@ -351,21 +354,46 @@
     const trackTitle = document.getElementById('trackTitle');
     const trackArtist = document.getElementById('trackArtist');
 
-    let apiBaseUrl = localStorage.getItem('pobrefy_api_url') || '';
+    let apiBaseUrl = localStorage.getItem('pobrefy_api_url') || DEFAULT_API_URL;
     document.getElementById('apiUrlInput').value = apiBaseUrl;
 
-    let faixaAtual = {
-      titulo: 'Como Tudo Deve Ser',
-      artista: 'Charlie Brown Jr.',
-      capa: 'pobrefy_icon.svg'
-    };
+    let faixaAtual = null;
+
+    function carregarUltimaMusica() {
+      try {
+        const salva = localStorage.getItem(STORAGE_LAST_TRACK);
+        if (!salva) return;
+        const dados = JSON.parse(salva);
+        if (dados && dados.id) {
+          faixaAtual = dados;
+          trackTitle.textContent = dados.titulo;
+          trackArtist.textContent = dados.artista;
+          if (dados.capa) {
+            coverImg.src = dados.capa;
+            coverImg.classList.remove('default-icon');
+          }
+          statusNote.textContent = 'Última tocada — aperte ▶ para ouvir';
+        }
+      } catch (e) {}
+    }
+
+    function salvarUltimaMusica(item) {
+      try {
+        localStorage.setItem(STORAGE_LAST_TRACK, JSON.stringify({
+          id: item.id,
+          titulo: item.titulo,
+          artista: item.artista,
+          capa: item.capa
+        }));
+      } catch (e) {}
+    }
 
     function toggleApiConfig() {
       document.getElementById('apiBox').classList.toggle('open');
     }
 
     function salvarApiUrl() {
-      apiBaseUrl = document.getElementById('apiUrlInput').value.trim().replace(/\/$/, '');
+      apiBaseUrl = document.getElementById('apiUrlInput').value.trim().replace(/\/$/, '') || DEFAULT_API_URL;
       localStorage.setItem('pobrefy_api_url', apiBaseUrl);
       toggleApiConfig();
       statusNote.textContent = 'URL da API salva!';
@@ -375,12 +403,6 @@
       e.preventDefault();
       const termo = document.getElementById('searchInput').value.trim();
       if (!termo) return;
-
-      if (!apiBaseUrl) {
-        toggleApiConfig();
-        statusNote.textContent = 'Configure a URL da sua API Python primeiro.';
-        return;
-      }
 
       statusNote.textContent = 'Buscando "' + termo + '"...';
       resultsList.innerHTML = '';
@@ -394,7 +416,7 @@
           return;
         }
 
-        statusNote.textContent = 'Toque em uma música para carregar';
+        statusNote.textContent = 'Toque em uma música para ouvir';
         data.resultados.forEach((item) => {
           const div = document.createElement('div');
           div.className = 'result-item';
@@ -405,16 +427,16 @@
               <div class="result-artist">${item.artista}</div>
             </div>
           `;
-          div.onclick = () => carregarStream(item);
+          div.onclick = () => carregarStream(item, true);
           resultsList.appendChild(div);
         });
       } catch (err) {
-        statusNote.textContent = 'Erro ao conectar na API. Verifique o servidor.';
+        statusNote.textContent = 'Erro ao conectar na API. Verifique se o PC está ligado.';
       }
     }
 
-    async function carregarStream(item) {
-      statusNote.textContent = 'Extraindo áudio via yt-dlp...';
+    async function carregarStream(item, autoPlay = true) {
+      statusNote.textContent = 'Carregando áudio...';
       try {
         const resp = await fetch(`${apiBaseUrl}/stream/${item.id}`);
         const data = await resp.json();
@@ -425,10 +447,13 @@
         }
 
         faixaAtual = {
+          id: item.id,
           titulo: data.titulo || item.titulo,
           artista: data.artista || item.artista,
           capa: data.capa || item.capa
         };
+
+        salvarUltimaMusica(faixaAtual);
 
         trackTitle.textContent = faixaAtual.titulo;
         trackArtist.textContent = faixaAtual.artista;
@@ -436,9 +461,11 @@
         coverImg.classList.remove('default-icon');
 
         audio.src = data.audio_url;
-        tocar();
+        if (autoPlay) {
+          tocar();
+        }
       } catch (err) {
-        statusNote.textContent = 'Falha ao extrair stream.';
+        statusNote.textContent = 'Falha ao carregar áudio.';
       }
     }
 
@@ -450,7 +477,7 @@
     }
 
     function configurarMediaSession() {
-      if ('mediaSession' in navigator) {
+      if ('mediaSession' in navigator && faixaAtual) {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: faixaAtual.titulo,
           artist: faixaAtual.artista,
@@ -468,6 +495,15 @@
     }
 
     function tocar() {
+      if (!audio.src && faixaAtual && faixaAtual.id) {
+        carregarStream(faixaAtual, true);
+        return;
+      }
+      if (!audio.src) {
+        statusNote.textContent = 'Busque uma música acima primeiro.';
+        return;
+      }
+
       audio.play().then(() => {
         btnPlay.textContent = '❚❚';
         statusNote.textContent = 'Tocando (pode apagar a tela)';
@@ -524,6 +560,8 @@
     seekBar.addEventListener('input', () => {
       audio.currentTime = seekBar.value;
     });
+
+    carregarUltimaMusica();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
