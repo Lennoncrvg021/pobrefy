@@ -82,6 +82,12 @@
       cursor: pointer;
     }
 
+    .btn-small.needs-config {
+      color: #000;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
     .api-box {
       display: none;
       background: var(--surface);
@@ -586,13 +592,13 @@
       <span class="header-title">Pobrefy</span>
       <span class="header-author">by Haze</span>
     </div>
-    <button type="button" class="btn-small" onclick="toggleApiConfig()">API / Backup</button>
+    <button type="button" class="btn-small" id="btnToggleApi" onclick="toggleApiConfig()">API / Backup</button>
   </div>
 
   <div class="api-box" id="apiBox">
-    <label for="apiUrlInput">URL do servidor FastAPI</label>
+    <label for="apiUrlInput">Cole o link do servidor (ex: https://seu-link.ts.net)</label>
     <div class="search-bar">
-      <input type="text" id="apiUrlInput">
+      <input type="text" id="apiUrlInput" placeholder="https://...">
       <button type="button" class="btn-primary" onclick="salvarApiUrl()">Salvar</button>
     </div>
 
@@ -669,11 +675,11 @@
   <audio id="audioPlayer" preload="metadata"></audio>
 
   <script>
-    const DEFAULT_API_URL = 'https://raze-pc.tail4f58d9.ts.net';
+    const STORAGE_API_URL = 'pobrefy_api_url';
     const STORAGE_LAST_TRACK = 'pobrefy_ultima_musica';
     const STORAGE_LIBRARY = 'pobrefy_biblioteca_v1';
     const OFFLINE_CACHE_NAME = 'pobrefy-offline-audio';
-    const STREAM_CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 horas de validade em memória
+    const STREAM_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
 
     const audio = document.getElementById('audioPlayer');
     const btnPlay = document.getElementById('btnPlay');
@@ -681,6 +687,9 @@
     const btnShuffle = document.getElementById('btnShuffle');
     const btnFavAtual = document.getElementById('btnFavAtual');
     const btnDlAtual = document.getElementById('btnDlAtual');
+    const btnToggleApi = document.getElementById('btnToggleApi');
+    const apiBox = document.getElementById('apiBox');
+    const apiUrlInput = document.getElementById('apiUrlInput');
     const seekBar = document.getElementById('seekBar');
     const currentTimeEl = document.getElementById('currentTime');
     const durationTimeEl = document.getElementById('durationTime');
@@ -695,8 +704,28 @@
     const btnDlAll = document.getElementById('btnDlAll');
     const btnDelPl = document.getElementById('btnDelPl');
 
-    let apiBaseUrl = localStorage.getItem('pobrefy_api_url') || DEFAULT_API_URL;
-    document.getElementById('apiUrlInput').value = apiBaseUrl;
+    function normalizarUrl(raw) {
+      let url = (raw || '').trim().replace(/\/+$/, '');
+      if (!url) return '';
+      if (!/^https?:\/\//i.test(url)) {
+        url = 'https://' + url;
+      }
+      return url;
+    }
+
+    let apiBaseUrl = normalizarUrl(localStorage.getItem(STORAGE_API_URL));
+    apiUrlInput.value = apiBaseUrl;
+
+    function verificarConfiguracaoInicialApi() {
+      if (!apiBaseUrl) {
+        apiBox.classList.add('open');
+        btnToggleApi.classList.add('needs-config');
+        statusNote.textContent = 'Cole o link do servidor acima e clique em Salvar';
+        return false;
+      }
+      btnToggleApi.classList.remove('needs-config');
+      return true;
+    }
 
     let biblioteca = {
       favoritos: [],
@@ -716,7 +745,6 @@
     let baixandoIds = new Set();
     let baixandoEmLote = false;
 
-    // Cache de URLs de stream pré-carregadas: { [videoId]: { data, timestamp } }
     const streamCache = new Map();
     const preloadEmAndamento = new Set();
 
@@ -735,6 +763,7 @@
 
     async function salvarFaixaNoCacheOffline(item) {
       if (!item || !item.id || isOffline(item.id)) return true;
+      if (!verificarConfiguracaoInicialApi()) return false;
 
       baixandoIds.add(item.id);
       renderizarLista();
@@ -789,15 +818,19 @@
         return;
       }
 
+      if (!verificarConfiguracaoInicialApi()) return;
+
       statusNote.textContent = `Baixando "${item.titulo}" para modo offline...`;
       const ok = await salvarFaixaNoCacheOffline(item);
       statusNote.textContent = ok
         ? 'Salva no app! Disponível sem internet.'
-        : 'Erro ao salvar offline. Verifique se o PC está ligado.';
+        : 'Erro ao salvar offline. Verifique o link da API e se o servidor está online.';
     }
 
     async function baixarListaInteira() {
       if (baixandoEmLote) return;
+      if (!verificarConfiguracaoInicialApi()) return;
+
       const lista = obterListaDaAbaAtual();
       const pendentes = lista.filter((item) => !isOffline(item.id));
 
@@ -859,7 +892,6 @@
       renderizarLista();
     }
 
-    // Exportar e Importar Backup JSON
     function exportarBiblioteca() {
       const payload = {
         app: 'Pobrefy',
@@ -915,7 +947,7 @@
           }
 
           salvarBiblioteca();
-          toggleApiConfig();
+          if (apiBaseUrl) apiBox.classList.remove('open');
           statusNote.textContent = `Importado: +${novasFavs} favoritas e +${novasPls} playlists!`;
         } catch (err) {
           statusNote.textContent = 'Arquivo de backup inválido.';
@@ -992,9 +1024,11 @@
             coverImg.classList.remove('default-icon');
           }
           atualizarBotoesAtuais();
-          statusNote.textContent = isOffline(dados.id)
-            ? 'Salva offline — aperte ▶ para ouvir sem internet'
-            : 'Última tocada — aperte ▶ para ouvir';
+          if (apiBaseUrl) {
+            statusNote.textContent = isOffline(dados.id)
+              ? 'Salva offline — aperte ▶ para ouvir sem internet'
+              : 'Última tocada — aperte ▶ para ouvir';
+          }
         }
       } catch (e) {}
     }
@@ -1011,14 +1045,24 @@
     }
 
     function toggleApiConfig() {
-      document.getElementById('apiBox').classList.toggle('open');
+      apiBox.classList.toggle('open');
     }
 
     function salvarApiUrl() {
-      apiBaseUrl = document.getElementById('apiUrlInput').value.trim().replace(/\/$/, '') || DEFAULT_API_URL;
-      localStorage.setItem('pobrefy_api_url', apiBaseUrl);
-      toggleApiConfig();
-      statusNote.textContent = 'URL da API salva!';
+      const normalizada = normalizarUrl(apiUrlInput.value);
+      if (!normalizada) {
+        localStorage.removeItem(STORAGE_API_URL);
+        apiBaseUrl = '';
+        verificarConfiguracaoInicialApi();
+        return;
+      }
+      apiBaseUrl = normalizada;
+      apiUrlInput.value = apiBaseUrl;
+      localStorage.setItem(STORAGE_API_URL, apiBaseUrl);
+      streamCache.clear();
+      apiBox.classList.remove('open');
+      btnToggleApi.classList.remove('needs-config');
+      statusNote.textContent = 'Servidor salvo! Já pode buscar suas músicas.';
     }
 
     function criarNovaPlaylist() {
@@ -1264,6 +1308,8 @@
 
     async function buscarNaApi(e) {
       e.preventDefault();
+      if (!verificarConfiguracaoInicialApi()) return;
+
       const termo = document.getElementById('searchInput').value.trim();
       if (!termo) return;
 
@@ -1275,6 +1321,7 @@
 
       try {
         const resp = await fetch(`${apiBaseUrl}/buscar?q=${encodeURIComponent(termo)}`);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
 
         resultadosBusca = data.resultados || [];
@@ -1286,7 +1333,7 @@
         renderizarAbas();
         renderizarLista();
       } catch (err) {
-        statusNote.textContent = 'Erro ao conectar na API. Verifique se o PC está ligado.';
+        statusNote.textContent = 'Erro ao conectar na API. Confira o link salvo e se o servidor está online.';
       }
     }
 
@@ -1296,6 +1343,7 @@
         return emCache.data;
       }
       const resp = await fetch(`${apiBaseUrl}/stream/${videoId}`);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const data = await resp.json();
       if (data && data.audio_url) {
         streamCache.set(videoId, { data, timestamp: Date.now() });
@@ -1329,7 +1377,7 @@
     let proximoIndicePrecalculado = -1;
 
     function precarregarProximaFaixa() {
-      if (filaAtual.length <= 1) return;
+      if (!apiBaseUrl || filaAtual.length <= 1) return;
       if (proximoIndicePrecalculado < 0 || proximoIndicePrecalculado >= filaAtual.length) {
         proximoIndicePrecalculado = calcularProximoIndice(false);
       }
@@ -1346,7 +1394,6 @@
     async function carregarStream(item, autoPlay = true) {
       proximoIndicePrecalculado = -1;
 
-      // 1. Verifica primeiro se está salva offline
       const localUrl = await obterAudioOfflineBlobUrl(item.id);
       if (localUrl) {
         faixaAtual = {
@@ -1374,7 +1421,8 @@
         return;
       }
 
-      // 2. Busca stream (usando cache em memória se já foi pré-carregado)
+      if (!verificarConfiguracaoInicialApi()) return;
+
       const jaEstavaEmCache = streamCache.has(item.id);
       if (!jaEstavaEmCache) {
         statusNote.textContent = 'Carregando áudio...';
@@ -1412,7 +1460,7 @@
         precarregarProximaFaixa();
       } catch (err) {
         streamCache.delete(item.id);
-        statusNote.textContent = 'Sem conexão com o PC. Use a aba Offline para ouvir sem internet.';
+        statusNote.textContent = 'Sem conexão com o servidor. Confira a URL ou use a aba Offline.';
       }
     }
 
@@ -1515,7 +1563,6 @@
           navigator.mediaSession.playbackState = 'playing';
         }
       }).catch((err) => {
-        // Se uma URL em cache expirou antes da hora, limpa o cache e busca uma nova
         if (faixaAtual && streamCache.has(faixaAtual.id)) {
           streamCache.delete(faixaAtual.id);
           carregarStream(faixaAtual, true);
@@ -1557,7 +1604,6 @@
     audio.addEventListener('timeupdate', () => {
       seekBar.value = audio.currentTime;
       currentTimeEl.textContent = formatarTempo(audio.currentTime);
-      // Garante pré-carregamento da próxima faixa faltando 20s para terminar
       if (audio.duration && (audio.duration - audio.currentTime) < 20) {
         precarregarProximaFaixa();
       }
@@ -1581,6 +1627,7 @@
     carregarUltimaMusica();
     renderizarAbas();
     renderizarLista();
+    verificarConfiguracaoInicialApi();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
