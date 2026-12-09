@@ -15,12 +15,12 @@
       --bg: #09090b;
       --surface: #18181b;
       --surface-2: #222226;
-      --surface-3: #2e2e34;
       --border: #27272a;
       --text: #f4f4f5;
       --muted: #a1a1aa;
       --green: #1db954;
       --red: #ef4444;
+      --blue: #3b82f6;
     }
 
     * {
@@ -66,10 +66,6 @@
       font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    .btn-small:active {
-      transform: scale(0.96);
     }
 
     .api-box {
@@ -160,7 +156,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
     }
 
@@ -188,38 +184,50 @@
 
     .track-quick-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
-    .btn-fav {
+    .btn-icon-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--muted);
-      width: 38px;
-      height: 38px;
+      color: var(--text);
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      font-size: 1.15rem;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .btn-fav.active {
+    .btn-icon-box.fav-active {
       color: var(--green);
       border-color: rgba(29, 185, 84, 0.45);
       background: rgba(29, 185, 84, 0.12);
+    }
+
+    .btn-icon-box.dl-btn {
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-icon-box.dl-saved {
+      color: var(--green);
+      border-color: rgba(29, 185, 84, 0.5);
+      background: rgba(29, 185, 84, 0.14);
     }
 
     .btn-add-pl {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 0 10px;
-      height: 38px;
+      padding: 0 9px;
+      height: 36px;
       border-radius: 10px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -286,7 +294,7 @@
       justify-content: center;
     }
 
-    .btn-play:active, .btn-sec:active {
+    .btn-play:active, .btn-sec:active, .btn-icon-box:active {
       transform: scale(0.95);
     }
 
@@ -296,7 +304,6 @@
       color: var(--muted);
     }
 
-    /* Abas de Biblioteca e Playlists */
     .tabs-bar {
       display: flex;
       gap: 6px;
@@ -373,7 +380,7 @@
       padding: 8px 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .track-row.playing {
@@ -428,10 +435,10 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -442,6 +449,15 @@
     .btn-row-icon.fav-on {
       color: var(--green);
       border-color: rgba(29, 185, 84, 0.4);
+    }
+
+    .btn-row-icon.dl-on {
+      color: #93c5fd;
+    }
+
+    .btn-row-icon.dl-saved {
+      color: var(--green);
+      border-color: rgba(29, 185, 84, 0.45);
     }
 
     .btn-row-icon.del-on {
@@ -455,7 +471,6 @@
       padding: 20px 10px;
     }
 
-    /* Modal simples para escolher Playlist */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -540,7 +555,8 @@
         <div class="track-artist" id="trackArtist">Busque algo acima para começar</div>
       </div>
       <div class="track-quick-actions">
-        <button type="button" class="btn-fav" id="btnFavAtual" title="Favoritar" onclick="toggleFavoritoAtual()">♡</button>
+        <button type="button" class="btn-icon-box" id="btnFavAtual" title="Favoritar" onclick="toggleFavoritoAtual()">♡</button>
+        <button type="button" class="btn-icon-box dl-btn" id="btnDlAtual" title="Salvar offline no app" onclick="toggleOfflineItem(faixaAtual)">↓</button>
         <button type="button" class="btn-add-pl" title="Adicionar a uma playlist" onclick="abrirModalPlaylist(faixaAtual)">+ Lista</button>
       </div>
     </div>
@@ -573,7 +589,6 @@
 
   <div class="list-container" id="listContainer"></div>
 
-  <!-- Modal para adicionar faixa em uma playlist -->
   <div class="modal-backdrop" id="playlistModal" onclick="fecharModalPlaylist(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-title">Adicionar à playlist</div>
@@ -589,11 +604,13 @@
     const DEFAULT_API_URL = 'https://raze-pc.tail4f58d9.ts.net';
     const STORAGE_LAST_TRACK = 'pobrefy_ultima_musica';
     const STORAGE_LIBRARY = 'pobrefy_biblioteca_v1';
+    const OFFLINE_CACHE_NAME = 'pobrefy-offline-audio';
 
     const audio = document.getElementById('audioPlayer');
     const btnPlay = document.getElementById('btnPlay');
     const btnLoop = document.getElementById('btnLoop');
     const btnFavAtual = document.getElementById('btnFavAtual');
+    const btnDlAtual = document.getElementById('btnDlAtual');
     const seekBar = document.getElementById('seekBar');
     const currentTimeEl = document.getElementById('currentTime');
     const durationTimeEl = document.getElementById('durationTime');
@@ -609,18 +626,108 @@
     let apiBaseUrl = localStorage.getItem('pobrefy_api_url') || DEFAULT_API_URL;
     document.getElementById('apiUrlInput').value = apiBaseUrl;
 
-    // Estado da biblioteca salvo localmente
     let biblioteca = {
       favoritos: [],
-      playlists: {} // Ex: { "Churrasco": [ {id, titulo, artista, capa}, ... ] }
+      offline: [],
+      playlists: {}
     };
 
     let resultadosBusca = [];
-    let abaAtiva = 'busca'; // 'busca' | 'favoritos' | 'pl:<nome>'
+    let abaAtiva = 'busca';
     let filaAtual = [];
     let indiceFila = -1;
     let faixaAtual = null;
     let faixaParaAdicionarModal = null;
+    let blobUrlAtual = null;
+    let baixandoIds = new Set();
+
+    // Pede ao Android/Chrome para proteger o armazenamento offline contra limpeza automática
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+
+    function offlineCacheKey(id) {
+      return `https://pobrefy.offline/track/${encodeURIComponent(id)}`;
+    }
+
+    function isOffline(id) {
+      if (!id) return false;
+      return biblioteca.offline.some((m) => m.id === id);
+    }
+
+    async function toggleOfflineItem(item) {
+      if (!item || !item.id) {
+        statusNote.textContent = 'Selecione uma música primeiro.';
+        return;
+      }
+
+      if (baixandoIds.has(item.id)) return;
+
+      // Se já está salva offline, pergunta se deseja remover para liberar espaço
+      if (isOffline(item.id)) {
+        if (!confirm(`Remover "${item.titulo}" do armazenamento offline?`)) return;
+        try {
+          const cache = await caches.open(OFFLINE_CACHE_NAME);
+          await cache.delete(offlineCacheKey(item.id));
+        } catch (e) {}
+        biblioteca.offline = biblioteca.offline.filter((m) => m.id !== item.id);
+        statusNote.textContent = 'Removida do modo offline.';
+        salvarBiblioteca();
+        return;
+      }
+
+      // Baixa o áudio da API e guarda no CacheStorage interno do app
+      baixandoIds.add(item.id);
+      renderizarLista();
+      atualizarBotoesAtuais();
+      statusNote.textContent = `Baixando "${item.titulo}" para modo offline...`;
+
+      try {
+        const resp = await fetch(`${apiBaseUrl}/download/${item.id}`);
+        if (!resp.ok) throw new Error('Falha no servidor');
+
+        const blob = await resp.blob();
+        const contentType = resp.headers.get('content-type') || 'audio/mp4';
+        const cache = await caches.open(OFFLINE_CACHE_NAME);
+
+        await cache.put(
+          offlineCacheKey(item.id),
+          new Response(blob, {
+            headers: { 'Content-Type': contentType }
+          })
+        );
+
+        biblioteca.offline.unshift({
+          id: item.id,
+          titulo: item.titulo,
+          artista: item.artista,
+          capa: item.capa
+        });
+
+        statusNote.textContent = 'Salva no app! Disponível sem internet.';
+      } catch (err) {
+        statusNote.textContent = 'Erro ao salvar offline. Verifique se o PC está ligado.';
+      } finally {
+        baixandoIds.delete(item.id);
+        salvarBiblioteca();
+      }
+    }
+
+    async function obterAudioOfflineBlobUrl(id) {
+      try {
+        const cache = await caches.open(OFFLINE_CACHE_NAME);
+        const match = await cache.match(offlineCacheKey(id));
+        if (!match) return null;
+        const blob = await match.blob();
+        if (blobUrlAtual) {
+          URL.revokeObjectURL(blobUrlAtual);
+        }
+        blobUrlAtual = URL.createObjectURL(blob);
+        return blobUrlAtual;
+      } catch (e) {
+        return null;
+      }
+    }
 
     function carregarBiblioteca() {
       try {
@@ -628,6 +735,7 @@
         if (salvo) {
           const parsed = JSON.parse(salvo);
           biblioteca.favoritos = Array.isArray(parsed.favoritos) ? parsed.favoritos : [];
+          biblioteca.offline = Array.isArray(parsed.offline) ? parsed.offline : [];
           biblioteca.playlists = parsed.playlists && typeof parsed.playlists === 'object' ? parsed.playlists : {};
         }
       } catch (e) {}
@@ -637,7 +745,7 @@
       try {
         localStorage.setItem(STORAGE_LIBRARY, JSON.stringify(biblioteca));
       } catch (e) {}
-      atualizarBotaoFavAtual();
+      atualizarBotoesAtuais();
       renderizarAbas();
       renderizarLista();
     }
@@ -673,13 +781,24 @@
       toggleFavoritoItem(faixaAtual);
     }
 
-    function atualizarBotaoFavAtual() {
+    function atualizarBotoesAtuais() {
       if (faixaAtual && isFavorito(faixaAtual.id)) {
         btnFavAtual.textContent = '♥';
-        btnFavAtual.classList.add('active');
+        btnFavAtual.classList.add('fav-active');
       } else {
         btnFavAtual.textContent = '♡';
-        btnFavAtual.classList.remove('active');
+        btnFavAtual.classList.remove('fav-active');
+      }
+
+      if (faixaAtual && baixandoIds.has(faixaAtual.id)) {
+        btnDlAtual.textContent = '…';
+        btnDlAtual.classList.remove('dl-saved');
+      } else if (faixaAtual && isOffline(faixaAtual.id)) {
+        btnDlAtual.textContent = '✓';
+        btnDlAtual.classList.add('dl-saved');
+      } else {
+        btnDlAtual.textContent = '↓';
+        btnDlAtual.classList.remove('dl-saved');
       }
     }
 
@@ -696,8 +815,10 @@
             coverImg.src = dados.capa;
             coverImg.classList.remove('default-icon');
           }
-          atualizarBotaoFavAtual();
-          statusNote.textContent = 'Última tocada — aperte ▶ para ouvir';
+          atualizarBotoesAtuais();
+          statusNote.textContent = isOffline(dados.id)
+            ? 'Salva offline — aperte ▶ para ouvir sem internet'
+            : 'Última tocada — aperte ▶ para ouvir';
         }
       } catch (e) {}
     }
@@ -814,6 +935,7 @@
 
       const abasFixas = [
         { id: 'busca', label: `Busca (${resultadosBusca.length})` },
+        { id: 'offline', label: `Offline (${biblioteca.offline.length})` },
         { id: 'favoritos', label: `Favoritas (${biblioteca.favoritos.length})` }
       ];
 
@@ -861,6 +983,7 @@
 
     function obterListaDaAbaAtual() {
       if (abaAtiva === 'busca') return resultadosBusca;
+      if (abaAtiva === 'offline') return biblioteca.offline;
       if (abaAtiva === 'favoritos') return biblioteca.favoritos;
       if (abaAtiva.startsWith('pl:')) {
         const nome = abaAtiva.slice(3);
@@ -882,9 +1005,9 @@
       const lista = obterListaDaAbaAtual();
 
       if (lista.length === 0) {
-        const msg = abaAtiva === 'busca'
-          ? 'Nenhuma busca recente. Pesquise uma música acima.'
-          : 'Nenhuma música nesta lista ainda.';
+        let msg = 'Nenhuma música nesta lista ainda.';
+        if (abaAtiva === 'busca') msg = 'Nenhuma busca recente. Pesquise uma música acima.';
+        if (abaAtiva === 'offline') msg = 'Nenhuma música baixada. Toque em ↓ para ouvir sem internet.';
         listContainer.innerHTML = `<div class="empty-list">${msg}</div>`;
         return;
       }
@@ -919,6 +1042,15 @@
         btnFav.textContent = fav ? '♥' : '♡';
         btnFav.onclick = () => toggleFavoritoItem(item);
 
+        const btnDl = document.createElement('button');
+        btnDl.type = 'button';
+        const salvaOffline = isOffline(item.id);
+        const baixando = baixandoIds.has(item.id);
+        btnDl.className = 'btn-row-icon ' + (salvaOffline ? 'dl-saved' : 'dl-on');
+        btnDl.textContent = baixando ? '…' : (salvaOffline ? '✓' : '↓');
+        btnDl.title = salvaOffline ? 'Salva offline (toque para remover)' : 'Salvar offline';
+        btnDl.onclick = () => toggleOfflineItem(item);
+
         const btnAdd = document.createElement('button');
         btnAdd.type = 'button';
         btnAdd.className = 'btn-row-icon';
@@ -927,6 +1059,7 @@
         btnAdd.onclick = () => abrirModalPlaylist(item);
 
         actions.appendChild(btnFav);
+        actions.appendChild(btnDl);
         actions.appendChild(btnAdd);
 
         if (abaAtiva.startsWith('pl:')) {
@@ -975,6 +1108,34 @@
     }
 
     async function carregarStream(item, autoPlay = true) {
+      // 1. Verifica primeiro se a música já está salva no armazenamento offline do app
+      const localUrl = await obterAudioOfflineBlobUrl(item.id);
+      if (localUrl) {
+        faixaAtual = {
+          id: item.id,
+          titulo: item.titulo,
+          artista: item.artista,
+          capa: item.capa
+        };
+        salvarUltimaMusica(faixaAtual);
+        atualizarBotoesAtuais();
+
+        trackTitle.textContent = faixaAtual.titulo;
+        trackArtist.textContent = faixaAtual.artista;
+        if (faixaAtual.capa) {
+          coverImg.src = faixaAtual.capa;
+          coverImg.classList.remove('default-icon');
+        }
+        renderizarLista();
+
+        audio.src = localUrl;
+        if (autoPlay) {
+          tocar(true);
+        }
+        return;
+      }
+
+      // 2. Se não estiver offline, busca o stream na API do PC
       statusNote.textContent = 'Carregando áudio...';
       try {
         const resp = await fetch(`${apiBaseUrl}/stream/${item.id}`);
@@ -993,7 +1154,7 @@
         };
 
         salvarUltimaMusica(faixaAtual);
-        atualizarBotaoFavAtual();
+        atualizarBotoesAtuais();
 
         trackTitle.textContent = faixaAtual.titulo;
         trackArtist.textContent = faixaAtual.artista;
@@ -1004,10 +1165,10 @@
 
         audio.src = data.audio_url;
         if (autoPlay) {
-          tocar();
+          tocar(false);
         }
       } catch (err) {
-        statusNote.textContent = 'Falha ao carregar áudio.';
+        statusNote.textContent = 'Sem conexão com o PC. Use a aba Offline para ouvir sem internet.';
       }
     }
 
@@ -1028,7 +1189,6 @@
     }
 
     function tocarAnterior() {
-      // Se já passou de 3 segundos da música atual, volta ao início dela; senão vai para a faixa anterior
       if (audio.currentTime > 3) {
         audio.currentTime = 0;
         return;
@@ -1068,7 +1228,7 @@
       }
     }
 
-    function tocar() {
+    function tocar(modoOffline = false) {
       if (!audio.src && faixaAtual && faixaAtual.id) {
         carregarStream(faixaAtual, true);
         return;
@@ -1080,7 +1240,9 @@
 
       audio.play().then(() => {
         btnPlay.textContent = '❚❚';
-        statusNote.textContent = 'Tocando (pode apagar a tela)';
+        statusNote.textContent = (modoOffline || isOffline(faixaAtual?.id))
+          ? 'Tocando offline (pode apagar a tela)'
+          : 'Tocando (pode apagar a tela)';
         configurarMediaSession();
         if ('mediaSession' in navigator) {
           navigator.mediaSession.playbackState = 'playing';
