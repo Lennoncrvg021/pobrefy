@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pobrefy-v2.02';
+const CACHE_NAME = 'pobrefy-v2.03';
 const ASSETS = ['./', './index.html', './manifest.json', './pobrefy_icon.svg'];
 
 self.addEventListener('install', (event) => {
