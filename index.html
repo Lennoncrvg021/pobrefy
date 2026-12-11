@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="pobrefy_icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #09090b;
@@ -72,13 +72,6 @@
     .ico-lg {
       width: 24px;
       height: 24px;
-    }
-
-    /* Sombra dura estilo pixel/arcade */
-    .pixel-box {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      box-shadow: 4px 4px 0px #000000;
     }
 
     .header {
@@ -206,7 +199,9 @@
       box-shadow: inset 2px 2px 0px #000;
       color: var(--text);
       padding: 10px 12px;
-      font-size: 0.82rem;
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
       outline: none;
     }
 
@@ -221,7 +216,7 @@
       box-shadow: 3px 3px 0px #000;
       padding: 0 14px;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       cursor: pointer;
       display: inline-flex;
@@ -244,11 +239,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       position: relative;
     }
 
-    /* Cantoneiras pixeladas decorativas no card */
     .player-card::before {
       content: "REC // AUDIO-LINK";
       position: absolute;
@@ -261,8 +255,8 @@
     }
 
     .cover {
-      width: 140px;
-      height: 140px;
+      width: 136px;
+      height: 136px;
       margin-top: 8px;
       background: #09090b;
       border: 3px solid var(--green);
@@ -286,45 +280,131 @@
       object-fit: contain;
     }
 
+    /* Container Carrossel (Marquee Pixelado) */
+    .marquee-wrap {
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .marquee-inner {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .marquee-inner.scrolling {
+      animation: marqueeSlide var(--marquee-dur, 10s) linear infinite;
+    }
+
+    @keyframes marqueeSlide {
+      0%, 18% { transform: translateX(0); }
+      72%, 88% { transform: translateX(calc(-1 * var(--marquee-dist, 0px))); }
+      100% { transform: translateX(0); }
+    }
+
+    /* Info da faixa atual em largura total + barra de ações logo abaixo */
     .track-header {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       width: 100%;
       background: #0d0d10;
       border: 2px solid var(--border);
-      padding: 8px 10px;
+      padding: 9px 10px;
     }
 
     .track-info {
-      flex: 1;
+      width: 100%;
       overflow: hidden;
     }
 
     .track-title {
-      font-size: 0.88rem;
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 1.05rem;
       font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      letter-spacing: 0.01em;
       color: var(--text);
+      line-height: 1.2;
     }
 
     .track-artist {
-      font-size: 0.72rem;
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
       color: var(--green);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-top: 2px;
+      line-height: 1.2;
     }
 
     .track-quick-actions {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .track-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Controle de Volume & Mute independente */
+    .volume-box {
+      display: flex;
+      align-items: center;
       gap: 6px;
-      flex-shrink: 0;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 2px 6px;
+      height: 34px;
+    }
+
+    .btn-mute {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+    }
+
+    .btn-mute.is-muted {
+      color: var(--red);
+    }
+
+    input[type="range"].vol-slider {
+      width: 68px;
+      height: 8px;
+      border: 1px solid var(--border-light);
+    }
+
+    input[type="range"].vol-slider::-webkit-slider-thumb {
+      width: 10px;
+      height: 14px;
+      border: 1px solid #fff;
+      box-shadow: 1px 1px 0px #000;
+    }
+
+    input[type="range"].vol-slider::-moz-range-thumb {
+      width: 10px;
+      height: 14px;
+      border: 1px solid #fff;
+      box-shadow: 1px 1px 0px #000;
+    }
+
+    .vol-pct {
+      font-size: 0.6rem;
+      color: var(--muted);
+      min-width: 28px;
+      text-align: right;
     }
 
     .btn-action-sq {
@@ -395,23 +475,23 @@
       margin-top: 6px;
     }
 
-    /* Controles Arcade */
+    /* Controles Arcade Simétricos: [Anterior] [Shuffle] [PLAY] [Loop] [Próxima] */
     .controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      max-width: 330px;
+      max-width: 310px;
       padding: 4px 0;
     }
 
     .btn-ctrl-ghost {
       background: var(--surface-2);
-      border: 2px solid var(--border);
+      border: 2px solid var(--border-light);
       box-shadow: 2px 2px 0px #000;
       color: var(--muted);
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -476,30 +556,26 @@
       width: 100%;
     }
 
-    /* Abas */
+    /* Abas Fixas Inferiores (Apenas Busca, Offline e Favs) */
     .tabs-bar {
       display: flex;
       gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-
-    .tabs-bar::-webkit-scrollbar {
-      display: none;
+      padding-bottom: 2px;
     }
 
     .tab-btn {
+      flex: 1;
       background: var(--surface);
       border: 2px solid var(--border);
       box-shadow: 2px 2px 0px #000;
       color: var(--muted);
-      padding: 6px 10px;
+      padding: 7px 8px;
       font-size: 0.7rem;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
       text-transform: uppercase;
+      text-align: center;
     }
 
     .tab-btn.active {
@@ -517,12 +593,19 @@
       border: 2px solid var(--border-light);
       box-shadow: 3px 3px 0px #000;
       padding: 8px 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
     }
 
     .playlist-header-bar.show {
       display: flex;
+    }
+
+    #playlistHeaderTitle {
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .playlist-header-actions {
@@ -536,7 +619,7 @@
       border: 2px solid var(--green);
       color: var(--green);
       padding: 4px 8px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -550,7 +633,7 @@
       border: 2px solid var(--red);
       color: var(--red);
       padding: 4px 8px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -562,7 +645,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 260px;
+      max-height: 280px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -599,6 +682,7 @@
       align-items: center;
       gap: 10px;
       flex: 1;
+      min-width: 0;
       overflow: hidden;
       cursor: pointer;
     }
@@ -615,34 +699,40 @@
     .result-info {
       overflow: hidden;
       flex: 1;
+      min-width: 0;
     }
 
     .result-title {
-      font-size: 0.78rem;
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 0.94rem;
       font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .result-artist {
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .result-artist {
-      font-size: 0.66rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
     .row-actions {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .btn-row-icon {
       background: var(--surface-2);
-      border: 2px solid var(--border);
+      border: 2px solid var(--border-light);
       color: var(--muted);
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -772,7 +862,8 @@
     }
 
     .pl-card-name {
-      font-size: 0.86rem;
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 1rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -782,10 +873,10 @@
     .pl-card-count {
       font-size: 0.68rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
-    /* Modal */
+    /* Modais (Menu da Faixa & Adicionar à Playlist) */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -815,8 +906,20 @@
 
     .modal-title {
       font-family: 'Press Start 2P', monospace;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--green);
+    }
+
+    .modal-subtitle {
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 6px;
     }
 
     .modal-list {
@@ -833,12 +936,19 @@
       color: var(--text);
       padding: 10px 12px;
       text-align: left;
-      font-size: 0.78rem;
+      font-family: 'Pixelify Sans', sans-serif;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+
+    .modal-item:active {
+      border-color: var(--green);
+      background: var(--green-dim);
     }
   </style>
 </head>
@@ -895,19 +1005,34 @@
 
     <div class="track-header">
       <div class="track-info">
-        <div class="track-title" id="trackTitle">SEM FAIXA ATIVA</div>
-        <div class="track-artist" id="trackArtist">Aguardando busca...</div>
+        <div class="marquee-wrap" id="trackTitleWrap">
+          <div class="marquee-inner track-title" id="trackTitle">SEM FAIXA ATIVA</div>
+        </div>
+        <div class="marquee-wrap" id="trackArtistWrap">
+          <div class="marquee-inner track-artist" id="trackArtist">Aguardando busca...</div>
+        </div>
       </div>
+
       <div class="track-quick-actions">
-        <button type="button" class="btn-action-sq" id="btnFavAtual" title="Favoritar" onclick="toggleFavoritoAtual()">
-          <svg class="ico" viewBox="0 0 16 16"><path d="M2 3h4v1h1v1h2V4h1V3h4v1h1v4h-1v2h-2v2h-2v2H7v-2H5v-2H3V8H2V4h1V3zm1 1v4h1v2h2v2h1v1h2v-1h1v-2h2V8h1V4h-3v1H9v1H7V5H6V4H3z"/></svg>
-        </button>
-        <button type="button" class="btn-action-sq" id="btnDlAtual" title="Salvar offline" onclick="toggleOfflineItem(faixaAtual)">
-          <svg class="ico" viewBox="0 0 16 16"><path d="M7 2h2v6h3l-4 4-4-4h3V2zm-5 11h12v2H2v-2z"/></svg>
-        </button>
-        <button type="button" class="btn-action-sq" title="Adicionar à playlist" onclick="abrirModalPlaylist(faixaAtual)">
-          <svg class="ico" viewBox="0 0 16 16"><path d="M7 3h2v4h4v2H9v4H7V9H3V7h4V3z"/></svg>
-        </button>
+        <div class="track-actions-left">
+          <button type="button" class="btn-action-sq" id="btnFavAtual" title="Favoritar" onclick="toggleFavoritoAtual()">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M2 3h4v1h1v1h2V4h1V3h4v1h1v4h-1v2h-2v2h-2v2H7v-2H5v-2H3V8H2V4h1V3zm1 1v4h1v2h2v2h1v1h2v-1h1v-2h2V8h1V4h-3v1H9v1H7V5H6V4H3z"/></svg>
+          </button>
+          <button type="button" class="btn-action-sq" id="btnDlAtual" title="Salvar offline" onclick="toggleOfflineItem(faixaAtual)">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M7 2h2v6h3l-4 4-4-4h3V2zm-5 11h12v2H2v-2z"/></svg>
+          </button>
+          <button type="button" class="btn-action-sq" title="Adicionar à playlist" onclick="abrirModalPlaylist(faixaAtual)">
+            <svg class="ico" viewBox="0 0 16 16"><path d="M7 3h2v4h4v2H9v4H7V9H3V7h4V3z"/></svg>
+          </button>
+        </div>
+
+        <div class="volume-box" title="Volume do Pobrefy">
+          <button type="button" class="btn-mute" id="btnMute" onclick="alternarMute()" title="Mutar / Desmutar">
+            <svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v12H7v-2H5v-2H2V6h3V4h2V2zm4 3h2v6h-2V5zm3-2h2v10h-2V3z"/></svg>
+          </button>
+          <input type="range" class="vol-slider" id="volumeBar" min="0" max="100" value="100" oninput="ajustarVolume(this.value)">
+          <span class="vol-pct" id="volPct">100%</span>
+        </div>
       </div>
     </div>
 
@@ -919,26 +1044,16 @@
       </div>
     </div>
 
+    <!-- Controles Simétricos: [Anterior] [Shuffle] [PLAY] [Loop] [Próxima] -->
     <div class="controls">
-     <button type="button" class="btn-ctrl-ghost" id="btnShuffle" title="Modo Aleatório" onclick="alternarShuffle()">
-        <svg class="ico" viewBox="0 0 24 24">
-          <!-- Ponta superior direita -->
-          <path d="M16 3h2v2h2v2h2v2h-2v2h-2v2h-2V3z"/>
-          <!-- Ponta inferior direita -->
-          <path d="M16 11h2v2h2v2h2v2h-2v2h-2v2h-2V11z"/>
-          <!-- Trilha descendo da esquerda para baixo-direita -->
-          <path d="M2 6h5v3H2V6zm5 3h3v3H7V9zm3 3h3v3h-3v-3zm3 3h3v3h-3v-3z"/>
-          <!-- Trilha subindo da esquerda para cima-direita (com corte limpo no cruzamento) -->
-          <path d="M2 15h5v3H2v-3zm5-3h2v3H7v-3zm6-6h3v3h-3V6z"/>
-        </svg>
-      </button>
-
       <button type="button" class="btn-ctrl-step" title="Anterior" onclick="tocarAnterior()">
         <svg class="ico" viewBox="0 0 16 16"><path d="M3 3h2v10H3V3zm8 0h2v10h-2V3zM9 5h2v6H9V5zM7 7h2v2H7V7z"/></svg>
       </button>
 
-      <button type="button" class="btn-ctrl-ghost" title="Voltar 10s" onclick="pular(-10)">
-        <span style="font-size: 0.65rem; font-weight: 700;">-10</span>
+      <button type="button" class="btn-ctrl-ghost" id="btnShuffle" title="Modo Aleatório" onclick="alternarShuffle()">
+        <svg class="ico" viewBox="0 0 16 16">
+          <path d="M11 1l3 3-3 3V5H9L7 7 5 5l3-2h3V1zM2 4h3v2H2V4zm9 5l3 3-3 3v-2H8l-3-2 2-2 2 2h2V9zM2 10h3v2H2v-2z"/>
+        </svg>
       </button>
 
       <button type="button" class="btn-play" id="btnPlay" title="Tocar / Pausar" onclick="alternarPlay()">
@@ -946,7 +1061,9 @@
       </button>
 
       <button type="button" class="btn-ctrl-ghost" id="btnLoop" title="Repetir faixa" onclick="alternarLoop()">
-        <svg class="ico" viewBox="0 0 16 16"><path d="M11 1l3 3-3 3V5H4v3H2V3h9V1zM5 15l-3-3 3-3v2h7V8h2v5H5v2z"/></svg>
+        <svg class="ico" viewBox="0 0 16 16">
+          <path d="M11 1l3 3-3 3V5H4v3H2V3h9V1zM5 15l-3-3 3-3v2h7V8h2v5H5v2z"/>
+        </svg>
       </button>
 
       <button type="button" class="btn-ctrl-step" title="Próxima" onclick="tocarProxima()">
@@ -957,10 +1074,11 @@
     <div class="status-note" id="statusNote">> SISTEMA PRONTO</div>
   </div>
 
+  <!-- Abas enxutas (Playlists ficam apenas no botão do topo) -->
   <div class="tabs-bar" id="tabsBar"></div>
 
   <div class="playlist-header-bar" id="playlistHeaderBar">
-    <span id="playlistHeaderTitle" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Lista</span>
+    <span id="playlistHeaderTitle">Lista</span>
     <div class="playlist-header-actions">
       <button type="button" class="btn-dl-all" id="btnDlAll" onclick="baixarListaInteira()">
         <svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v6h3l-4 4-4-4h3V2zm-5 11h12v2H2v-2z"/></svg>
@@ -974,6 +1092,7 @@
 
   <div class="list-container" id="listContainer"></div>
 
+  <!-- Gaveta Minhas Playlists -->
   <div class="drawer-backdrop" id="playlistsDrawer" onclick="fecharMinhasPlaylists()">
     <div class="drawer-sheet" onclick="event.stopPropagation()">
       <div class="drawer-header">
@@ -992,6 +1111,26 @@
     </div>
   </div>
 
+  <!-- Menu de Opções da Faixa (Favoritar / Adicionar à Playlist) -->
+  <div class="modal-backdrop" id="trackMenuModal" onclick="fecharMenuFaixa()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title">OPÇÕES DA FAIXA</div>
+      <div class="modal-subtitle" id="trackMenuTitle">Música</div>
+      <div class="modal-list">
+        <button type="button" class="modal-item" id="btnMenuFavorito" onclick="acaoMenuFavorito()">
+          <span>Favoritar</span>
+          <span style="color: var(--green);">♥</span>
+        </button>
+        <button type="button" class="modal-item" onclick="acaoMenuPlaylist()">
+          <span>Adicionar à Playlist</span>
+          <span style="color: var(--green);">+</span>
+        </button>
+      </div>
+      <button type="button" class="btn-pill muted" style="padding: 8px; justify-content: center;" onclick="fecharMenuFaixa()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Modal Escolher Playlist -->
   <div class="modal-backdrop" id="playlistModal" onclick="fecharModalPlaylist()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-title">SALVAR NA LISTA</div>
@@ -1009,24 +1148,25 @@
     const SVG = {
       heartOutline: '<svg class="ico" viewBox="0 0 16 16"><path d="M2 3h4v1h1v1h2V4h1V3h4v1h1v4h-1v2h-2v2h-2v2H7v-2H5v-2H3V8H2V4h1V3zm1 1v4h1v2h2v2h1v1h2v-1h1v-2h2V8h1V4h-3v1H9v1H7V5H6V4H3z"/></svg>',
       heartFilled: '<svg class="ico" viewBox="0 0 16 16"><path d="M2 3h4v1h1v1h2V4h1V3h4v1h1v4h-1v2h-2v2h-2v2H7v-2H5v-2H3V8H2V4h1V3z"/></svg>',
-      heartSmOutline: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M2 3h4v1h1v1h2V4h1V3h4v1h1v4h-1v2h-2v2h-2v2H7v-2H5v-2H3V8H2V4h1V3zm1 1v4h1v2h2v2h1v1h2v-1h1v-2h2V8h1V4h-3v1H9v1H7V5H6V4H3z"/></svg>',
-      heartSmFilled: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M2 3h4v1h1v1h2V4h1V3h4v1h1v4h-1v2h-2v2h-2v2H7v-2H5v-2H3V8H2V4h1V3z"/></svg>',
       download: '<svg class="ico" viewBox="0 0 16 16"><path d="M7 2h2v6h3l-4 4-4-4h3V2zm-5 11h12v2H2v-2z"/></svg>',
       downloadSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v6h3l-4 4-4-4h3V2zm-5 11h12v2H2v-2z"/></svg>',
       check: '<svg class="ico" viewBox="0 0 16 16"><path d="M12 4h2v2h-2V4zm-2 2h2v2h-2V6zM8 8h2v2H8V8zm-2 2h2v2H6v-2zM4 8h2v2H4V8zM2 6h2v2H2V6z"/></svg>',
       checkSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M12 4h2v2h-2V4zm-2 2h2v2h-2V6zM8 8h2v2H8V8zm-2 2h2v2H6v-2zM4 8h2v2H4V8zM2 6h2v2H2V6z"/></svg>',
       loadingSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v3H7V2zm0 9h2v3H7v-3zM2 7h3v2H2V7zm9 0h3v2h-3V7z"/></svg>',
-      plusSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 3h2v4h4v2H9v4H7V9H3V7h4V3z"/></svg>',
+      dotsSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v2H7V2zm0 5h2v2H7V7zm0 5h2v2H7v-2z"/></svg>',
       closeSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M3 3h2v2H3V3zm8 0h2v2h-2V3zM5 5h2v2H5V5zm4 0h2v2H9V5zM7 7h2v2H7V7zM5 9h2v2H5V9zm4 0h2v2H9V9zm-6 2h2v2H3v-2zm8 0h2v2h-2v-2z"/></svg>',
       playLg: '<svg class="ico ico-lg" style="margin-left: 2px;" viewBox="0 0 16 16"><path d="M4 2h2v12H4V2zm2 2h2v8H6V4zm2 2h2v4H8V6zm2 1h2v2h-2V7z"/></svg>',
       pauseLg: '<svg class="ico ico-lg" viewBox="0 0 16 16"><path d="M3 2h4v12H3V2zm6 0h4v12H9V2z"/></svg>',
       musicNote: '<svg class="ico" viewBox="0 0 16 16"><path d="M5 2h9v10h-2V4H7v9H3V9h2V2zm6 9h3v4h-3v-4z"/></svg>',
-      chevronRight: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M5 3h2v2H5V3zm2 2h2v2H7V5zm2 2h2v2H9V7zM7 9h2v2H7V9zm-2 2h2v2H5v-2z"/></svg>'
+      chevronRight: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M5 3h2v2H5V3zm2 2h2v2H7V5zm2 2h2v2H9V7zM7 9h2v2H7V9zm-2 2h2v2H5v-2z"/></svg>',
+      volOn: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v12H7v-2H5v-2H2V6h3V4h2V2zm4 3h2v6h-2V5zm3-2h2v10h-2V3z"/></svg>',
+      volMute: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v12H7v-2H5v-2H2V6h3V4h2V2zm4 4h2v2h2v2h-2v2h-2v-2h2V8h-2V6z"/></svg>'
     };
 
     const STORAGE_API_URL = 'pobrefy_api_url';
     const STORAGE_LAST_TRACK = 'pobrefy_ultima_musica';
     const STORAGE_LIBRARY = 'pobrefy_biblioteca_v1';
+    const STORAGE_VOLUME = 'pobrefy_volume';
     const OFFLINE_CACHE_NAME = 'pobrefy-offline-audio';
     const STREAM_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
 
@@ -1052,6 +1192,9 @@
     const playlistHeaderTitle = document.getElementById('playlistHeaderTitle');
     const btnDlAll = document.getElementById('btnDlAll');
     const btnDelPl = document.getElementById('btnDelPl');
+    const volumeBar = document.getElementById('volumeBar');
+    const volPct = document.getElementById('volPct');
+    const btnMute = document.getElementById('btnMute');
 
     function normalizarUrl(raw) {
       let url = (raw || '').trim().replace(/\/+$/, '');
@@ -1083,22 +1226,94 @@
     };
 
     let resultadosBusca = [];
+    let ultimoTermoBuscado = '';
     let abaAtiva = 'busca';
     let filaAtual = [];
     let indiceFila = -1;
     let historicoIndices = [];
     let modoAleatorio = false;
     let faixaAtual = null;
+    let faixaMenuSelecionada = null;
     let faixaParaAdicionarModal = null;
     let blobUrlAtual = null;
     let baixandoIds = new Set();
     let baixandoEmLote = false;
+    let buscandoRadio = false;
+    let volumeAnterior = 1;
 
     const streamCache = new Map();
     const preloadEmAndamento = new Set();
 
     if (navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().catch(() => {});
+    }
+
+    /* Atualiza o efeito carrossel somente nos textos que ultrapassam o contêiner */
+    function atualizarCarrosseis() {
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.marquee-wrap').forEach((wrap) => {
+          const inner = wrap.querySelector('.marquee-inner');
+          if (!inner) return;
+          inner.classList.remove('scrolling');
+          const diff = inner.scrollWidth - wrap.clientWidth;
+          if (diff > 6) {
+            const dist = diff + 16;
+            const dur = Math.max(6, Math.min(18, dist / 18));
+            inner.style.setProperty('--marquee-dist', dist + 'px');
+            inner.style.setProperty('--marquee-dur', dur.toFixed(1) + 's');
+            inner.classList.add('scrolling');
+          }
+        });
+      });
+    }
+
+    window.addEventListener('resize', atualizarCarrosseis);
+
+    /* Controle de Volume independente do Pobrefy */
+    function carregarVolumeSalvo() {
+      const salvo = parseFloat(localStorage.getItem(STORAGE_VOLUME));
+      if (!isNaN(salvo) && salvo >= 0 && salvo <= 1) {
+        audio.volume = salvo;
+        volumeBar.value = Math.round(salvo * 100);
+        volPct.textContent = Math.round(salvo * 100) + '%';
+        if (salvo > 0) volumeAnterior = salvo;
+        atualizarIconeVolume();
+      }
+    }
+
+    function ajustarVolume(valor) {
+      const pct = Math.max(0, Math.min(100, Number(valor)));
+      const vol = pct / 100;
+      audio.volume = vol;
+      audio.muted = (pct === 0);
+      if (vol > 0) volumeAnterior = vol;
+      volPct.textContent = pct + '%';
+      localStorage.setItem(STORAGE_VOLUME, String(vol));
+      atualizarIconeVolume();
+    }
+
+    function alternarMute() {
+      if (audio.muted || audio.volume === 0) {
+        audio.muted = false;
+        const restaurar = volumeAnterior > 0 ? volumeAnterior : 1;
+        audio.volume = restaurar;
+        volumeBar.value = Math.round(restaurar * 100);
+        volPct.textContent = Math.round(restaurar * 100) + '%';
+        statusNote.textContent = '> SOM ATIVADO';
+      } else {
+        volumeAnterior = audio.volume > 0 ? audio.volume : 1;
+        audio.muted = true;
+        volumeBar.value = 0;
+        volPct.textContent = 'MUTE';
+        statusNote.textContent = '> POBREFY MUTADO';
+      }
+      atualizarIconeVolume();
+    }
+
+    function atualizarIconeVolume() {
+      const mutado = audio.muted || audio.volume === 0;
+      btnMute.classList.toggle('is-muted', mutado);
+      btnMute.innerHTML = mutado ? SVG.volMute : SVG.volOn;
     }
 
     function offlineCacheKey(id) {
@@ -1376,6 +1591,7 @@
             coverImg.classList.remove('default-icon');
           }
           atualizarBotoesAtuais();
+          atualizarCarrosseis();
           if (apiBaseUrl) {
             statusNote.textContent = isOffline(dados.id)
               ? '> OFFLINE PRONTO — APERTE PLAY'
@@ -1417,6 +1633,39 @@
       statusNote.textContent = '> SERVIDOR CONECTADO!';
     }
 
+    /* Menu contextual de cada faixa (Favoritar / Adicionar à Playlist) */
+    function abrirMenuFaixa(item) {
+      if (!item || !item.id) return;
+      faixaMenuSelecionada = item;
+      document.getElementById('trackMenuTitle').textContent = item.titulo;
+      const fav = isFavorito(item.id);
+      document.getElementById('btnMenuFavorito').innerHTML = `
+        <span>${fav ? 'Remover dos Favoritos' : 'Favoritar'}</span>
+        <span style="color: var(--green);">${fav ? '♥' : '♡'}</span>
+      `;
+      document.getElementById('trackMenuModal').classList.add('open');
+    }
+
+    function fecharMenuFaixa() {
+      document.getElementById('trackMenuModal').classList.remove('open');
+    }
+
+    function acaoMenuFavorito() {
+      if (faixaMenuSelecionada) {
+        toggleFavoritoItem(faixaMenuSelecionada);
+      }
+      fecharMenuFaixa();
+    }
+
+    function acaoMenuPlaylist() {
+      const alvo = faixaMenuSelecionada;
+      fecharMenuFaixa();
+      if (alvo) {
+        abrirModalPlaylist(alvo);
+      }
+    }
+
+    /* Gaveta Minhas Playlists */
     function abrirMinhasPlaylists() {
       renderizarGavetaPlaylists();
       document.getElementById('playlistsDrawer').classList.add('open');
@@ -1446,7 +1695,7 @@
       favCard.innerHTML = `
         <div class="pl-card-icon fav-icon">${SVG.heartFilled}</div>
         <div class="pl-card-info">
-          <div class="pl-card-name">MÚSICAS FAVORITAS</div>
+          <div class="pl-card-name">Músicas Favoritas</div>
           <div class="pl-card-count">${favCount} ${favCount === 1 ? 'faixa' : 'faixas'}</div>
         </div>
         <span style="color: var(--green);">${SVG.chevronRight}</span>
@@ -1465,7 +1714,7 @@
       offCard.innerHTML = `
         <div class="pl-card-icon">${SVG.download}</div>
         <div class="pl-card-info">
-          <div class="pl-card-name">SALVAS OFFLINE</div>
+          <div class="pl-card-name">Salvas Offline</div>
           <div class="pl-card-count">${offCount} ${offCount === 1 ? 'faixa sem internet' : 'faixas sem internet'}</div>
         </div>
         <span style="color: var(--green);">${SVG.chevronRight}</span>
@@ -1552,7 +1801,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'modal-item';
-          btn.innerHTML = `<span>${nome}</span><span style="color: var(--green);">[${biblioteca.playlists[nome].length}]</span>`;
+          btn.innerHTML = `<span>${nome}</span><span style="color: var(--green); font-family: 'Silkscreen', monospace; font-size: 0.72rem;">[${biblioteca.playlists[nome].length}]</span>`;
           btn.onclick = () => adicionarNaPlaylist(nome, faixaParaAdicionarModal);
           modalList.appendChild(btn);
         });
@@ -1599,6 +1848,7 @@
       salvarBiblioteca();
     }
 
+    /* Renderiza apenas as 3 abas principais na parte inferior */
     function renderizarAbas() {
       tabsBar.innerHTML = '';
 
@@ -1615,20 +1865,6 @@
         btn.textContent = aba.label;
         btn.onclick = () => {
           abaAtiva = aba.id;
-          renderizarAbas();
-          renderizarLista();
-        };
-        tabsBar.appendChild(btn);
-      });
-
-      Object.keys(biblioteca.playlists).forEach((nome) => {
-        const idAba = 'pl:' + nome;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tab-btn' + (abaAtiva === idAba ? ' active' : '');
-        btn.textContent = `${nome} [${biblioteca.playlists[nome].length}]`;
-        btn.onclick = () => {
-          abaAtiva = idAba;
           renderizarAbas();
           renderizarLista();
         };
@@ -1658,7 +1894,7 @@
         btnDlAll.style.display = lista.length > 0 ? 'inline-flex' : 'none';
       } else if (abaAtiva === 'favoritos' && lista.length > 0) {
         playlistHeaderBar.classList.add('show');
-        playlistHeaderTitle.textContent = 'FAVORITAS';
+        playlistHeaderTitle.textContent = 'Músicas Favoritas';
         btnDelPl.style.display = 'none';
         btnDlAll.style.display = 'inline-flex';
       } else {
@@ -1683,7 +1919,9 @@
         main.innerHTML = `
           <img class="result-thumb" src="${item.capa}" alt="">
           <div class="result-info">
-            <div class="result-title">${item.titulo}</div>
+            <div class="marquee-wrap">
+              <div class="marquee-inner result-title">${item.titulo}</div>
+            </div>
             <div class="result-artist">${item.artista}</div>
           </div>
         `;
@@ -1697,13 +1935,7 @@
         const actions = document.createElement('div');
         actions.className = 'row-actions';
 
-        const btnFav = document.createElement('button');
-        btnFav.type = 'button';
-        const fav = isFavorito(item.id);
-        btnFav.className = 'btn-row-icon' + (fav ? ' is-active' : '');
-        btnFav.innerHTML = fav ? SVG.heartSmFilled : SVG.heartSmOutline;
-        btnFav.onclick = () => toggleFavoritoItem(item);
-
+        /* Botão Download direto */
         const btnDl = document.createElement('button');
         btnDl.type = 'button';
         const salvaOffline = isOffline(item.id);
@@ -1713,16 +1945,17 @@
         btnDl.title = salvaOffline ? 'Salva offline' : 'Salvar offline';
         btnDl.onclick = () => toggleOfflineItem(item);
 
-        const btnAdd = document.createElement('button');
-        btnAdd.type = 'button';
-        btnAdd.className = 'btn-row-icon';
-        btnAdd.innerHTML = SVG.plusSm;
-        btnAdd.title = 'Adicionar à playlist';
-        btnAdd.onclick = () => abrirModalPlaylist(item);
+        /* Botão Menu (...) para Favoritar ou Adicionar à Playlist */
+        const btnMenu = document.createElement('button');
+        btnMenu.type = 'button';
+        const fav = isFavorito(item.id);
+        btnMenu.className = 'btn-row-icon' + (fav ? ' is-active' : '');
+        btnMenu.innerHTML = SVG.dotsSm;
+        btnMenu.title = 'Mais opções';
+        btnMenu.onclick = () => abrirMenuFaixa(item);
 
-        actions.appendChild(btnFav);
         actions.appendChild(btnDl);
-        actions.appendChild(btnAdd);
+        actions.appendChild(btnMenu);
 
         if (abaAtiva.startsWith('pl:')) {
           const nomePl = abaAtiva.slice(3);
@@ -1739,6 +1972,8 @@
         row.appendChild(actions);
         listContainer.appendChild(row);
       });
+
+      atualizarCarrosseis();
     }
 
     async function buscarNaApi(e) {
@@ -1748,6 +1983,7 @@
       const termo = document.getElementById('searchInput').value.trim();
       if (!termo) return;
 
+      ultimoTermoBuscado = termo;
       statusNote.textContent = '> ESCANEANDO REDE...';
       abaAtiva = 'busca';
       resultadosBusca = [];
@@ -1770,6 +2006,54 @@
       } catch (err) {
         statusNote.textContent = '> ERRO DE CONEXÃO COM SERVIDOR';
       }
+    }
+
+    /* Rádio Infinita: busca mais músicas relacionadas quando a fila da busca chega ao fim */
+    async function expandirFilaRadio() {
+      if (buscandoRadio || !apiBaseUrl || !faixaAtual) return false;
+      buscandoRadio = true;
+      statusNote.textContent = '> RÁDIO AUTO: BUSCANDO MAIS FAIXAS...';
+
+      try {
+        let novas = [];
+        // 1. Tenta rota /relacionadas/{id} caso exista no seu backend
+        try {
+          const respRel = await fetch(`${apiBaseUrl}/relacionadas/${encodeURIComponent(faixaAtual.id)}`);
+          if (respRel.ok) {
+            const dataRel = await respRel.json();
+            novas = dataRel.resultados || [];
+          }
+        } catch (e) {}
+
+        // 2. Fallback inteligente usando /buscar com artista ou termo original
+        if (novas.length === 0) {
+          const baseQuery = (faixaAtual.artista && faixaAtual.artista !== 'YouTube')
+            ? `${faixaAtual.artista} mix`
+            : `${ultimoTermoBuscado || faixaAtual.titulo} mix`;
+          const respBusca = await fetch(`${apiBaseUrl}/buscar?q=${encodeURIComponent(baseQuery)}`);
+          if (respBusca.ok) {
+            const dataBusca = await respBusca.json();
+            novas = dataBusca.resultados || [];
+          }
+        }
+
+        const idsExistentes = new Set(filaAtual.map((f) => f.id));
+        const inedita = novas.filter((item) => item && item.id && !idsExistentes.has(item.id));
+
+        if (inedita.length > 0) {
+          filaAtual.push(...inedita);
+          if (abaAtiva === 'busca') {
+            resultadosBusca.push(...inedita);
+            renderizarAbas();
+            renderizarLista();
+          }
+          statusNote.textContent = `> RÁDIO AUTO: +${inedita.length} FAIXAS ADICIONADAS`;
+          return true;
+        }
+      } catch (err) {} finally {
+        buscandoRadio = false;
+      }
+      return false;
     }
 
     async function buscarDadosStreamComCache(videoId) {
@@ -1847,6 +2131,7 @@
           coverImg.classList.remove('default-icon');
         }
         renderizarLista();
+        atualizarCarrosseis();
 
         audio.src = localUrl;
         if (autoPlay) {
@@ -1887,6 +2172,7 @@
         coverImg.classList.remove('default-icon');
 
         renderizarLista();
+        atualizarCarrosseis();
 
         audio.src = data.audio_url;
         if (autoPlay) {
@@ -1910,25 +2196,38 @@
       precarregarProximaFaixa();
     }
 
-    function tocarProxima() {
+    async function tocarProxima() {
       if (filaAtual.length === 0) {
         const lista = obterListaDaAbaAtual();
         if (lista.length > 0) {
           filaAtual = [...lista];
           indiceFila = 0;
           historicoIndices = [0];
+          carregarStream(filaAtual[indiceFila], true);
         } else {
           statusNote.textContent = '> FILA VAZIA';
+        }
+        return;
+      }
+
+      // Se chegou na última música da busca (sem shuffle), busca automaticamente mais faixas
+      const chegouNoFimDaBusca = !modoAleatorio && (indiceFila >= filaAtual.length - 1) && abaAtiva === 'busca';
+      if (chegouNoFimDaBusca) {
+        const expandiu = await expandirFilaRadio();
+        if (expandiu) {
+          indiceFila++;
+          historicoIndices.push(indiceFila);
+          carregarStream(filaAtual[indiceFila], true);
           return;
         }
-      } else {
-        const prox = proximoIndicePrecalculado >= 0
-          ? proximoIndicePrecalculado
-          : calcularProximoIndice(true);
-        indiceFila = prox;
-        if (!historicoIndices.includes(prox)) {
-          historicoIndices.push(prox);
-        }
+      }
+
+      const prox = proximoIndicePrecalculado >= 0
+        ? proximoIndicePrecalculado
+        : calcularProximoIndice(true);
+      indiceFila = prox;
+      if (!historicoIndices.includes(prox)) {
+        historicoIndices.push(prox);
       }
       carregarStream(filaAtual[indiceFila], true);
     }
@@ -2046,7 +2345,7 @@
 
     audio.addEventListener('ended', () => {
       if (audio.loop) return;
-      if (filaAtual.length > 1) {
+      if (filaAtual.length >= 1) {
         tocarProxima();
       } else {
         btnPlay.innerHTML = SVG.playLg;
@@ -2059,6 +2358,7 @@
     });
 
     carregarBiblioteca();
+    carregarVolumeSalvo();
     atualizarBotoesAtuais();
     carregarUltimaMusica();
     renderizarAbas();
