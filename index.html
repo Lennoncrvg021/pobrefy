@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="pobrefy_icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #09090b;
@@ -70,8 +70,8 @@
     }
 
     .ico-lg {
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
     }
 
     .header {
@@ -198,10 +198,8 @@
       border: 2px solid var(--border-light);
       box-shadow: inset 2px 2px 0px #000;
       color: var(--text);
-      padding: 10px 12px;
-      font-family: 'Pixelify Sans', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 600;
+      padding: 10px 10px;
+      font-size: 0.78rem;
       outline: none;
     }
 
@@ -216,7 +214,7 @@
       box-shadow: 3px 3px 0px #000;
       padding: 0 14px;
       font-weight: 700;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       cursor: pointer;
       display: inline-flex;
@@ -321,20 +319,18 @@
     }
 
     .track-title {
-      font-family: 'Pixelify Sans', sans-serif;
-      font-size: 1.05rem;
+      font-size: 0.88rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.02em;
       color: var(--text);
-      line-height: 1.2;
+      line-height: 1.3;
     }
 
     .track-artist {
-      font-family: 'Pixelify Sans', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 400;
       color: var(--green);
-      margin-top: 2px;
+      margin-top: 3px;
       line-height: 1.2;
     }
 
@@ -343,7 +339,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-top: 6px;
+      padding-top: 7px;
       border-top: 1px dashed var(--border);
     }
 
@@ -530,9 +526,9 @@
 
     .btn-play {
       background: var(--green);
-      color: #000;
+      color: #09090b;
       border: 2px solid #bbf7d0;
-      box-shadow: 4px 4px 0px #000;
+      box-shadow: 4px 4px 0px #000, inset 0 0 0 2px var(--green-dark);
       width: 58px;
       height: 58px;
       cursor: pointer;
@@ -600,8 +596,7 @@
     }
 
     #playlistHeaderTitle {
-      font-family: 'Pixelify Sans', sans-serif;
-      font-size: 0.96rem;
+      font-size: 0.8rem;
       font-weight: 700;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -703,17 +698,16 @@
     }
 
     .result-title {
-      font-family: 'Pixelify Sans', sans-serif;
-      font-size: 0.94rem;
+      font-size: 0.8rem;
       font-weight: 700;
+      letter-spacing: 0.01em;
       color: var(--text);
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
     .result-artist {
-      font-family: 'Pixelify Sans', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 500;
+      font-size: 0.68rem;
+      font-weight: 400;
       color: var(--muted);
       margin-top: 2px;
       white-space: nowrap;
@@ -753,7 +747,7 @@
     .empty-list {
       text-align: center;
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       padding: 20px 10px;
       border: 2px dashed var(--border);
     }
@@ -862,8 +856,7 @@
     }
 
     .pl-card-name {
-      font-family: 'Pixelify Sans', sans-serif;
-      font-size: 1rem;
+      font-size: 0.84rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -871,17 +864,17 @@
     }
 
     .pl-card-count {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
-    /* Modais (Menu da Faixa & Adicionar à Playlist) */
+    /* Modais (Menu da Faixa, Adicionar à Playlist & Nova Playlist) */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -901,7 +894,7 @@
       max-width: 340px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .modal-title {
@@ -911,9 +904,8 @@
     }
 
     .modal-subtitle {
-      font-family: 'Pixelify Sans', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
@@ -936,8 +928,7 @@
       color: var(--text);
       padding: 10px 12px;
       text-align: left;
-      font-family: 'Pixelify Sans', sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -950,6 +941,17 @@
       border-color: var(--green);
       background: var(--green-dim);
     }
+
+    .modal-actions-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-actions-row > button {
+      flex: 1;
+      padding: 9px 10px;
+      justify-content: center;
+    }
   </style>
 </head>
 <body>
@@ -961,7 +963,7 @@
     </div>
     <div class="header-actions">
       <button type="button" class="btn-pill" onclick="abrirMinhasPlaylists()">
-        <svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M5 2h9v10h-2V4H7v9H3V9h2V2zm6 9h3v4h-3v-4z"/></svg>
+        <svg class="ico ico-sm" style="color: var(--green);" viewBox="0 0 16 16"><path d="M5 2h9v10h-2V4H7v9H3V9h2V2zm6 9h3v4h-3v-4z"/></svg>
         Playlists
       </button>
       <button type="button" class="btn-pill muted" id="btnToggleApi" title="Configurações" onclick="toggleApiConfig()">
@@ -1052,12 +1054,14 @@
 
       <button type="button" class="btn-ctrl-ghost" id="btnShuffle" title="Modo Aleatório" onclick="alternarShuffle()">
         <svg class="ico" viewBox="0 0 16 16">
-          <path d="M11 1l3 3-3 3V5H9L7 7 5 5l3-2h3V1zM2 4h3v2H2V4zm9 5l3 3-3 3v-2H8l-3-2 2-2 2 2h2V9zM2 10h3v2H2v-2z"/>
+          <path d="M11 1l3 3-3 3V5H9v2H7v2H5v2H2V9h2V7h2V5h2V3h3V1zM2 3h3v2h2v2H5V5H2V3zm9 6l3 3-3 3v-2H8v-2h2v-2h1z"/>
         </svg>
       </button>
 
       <button type="button" class="btn-play" id="btnPlay" title="Tocar / Pausar" onclick="alternarPlay()">
-        <svg class="ico ico-lg" style="margin-left: 2px;" viewBox="0 0 16 16"><path d="M4 2h2v12H4V2zm2 2h2v8H6V4zm2 2h2v4H8V6zm2 1h2v2h-2V7z"/></svg>
+        <svg class="ico ico-lg" style="margin-left: 3px;" viewBox="0 0 16 16">
+          <path d="M3 2h2v12H3V2zm2 1h2v10H5V3zm2 1h2v8H7V4zm2 1h2v6H9V5zm2 1h2v4h-2V6zm2 1h1v2h-1V7z"/>
+        </svg>
       </button>
 
       <button type="button" class="btn-ctrl-ghost" id="btnLoop" title="Repetir faixa" onclick="alternarLoop()">
@@ -1098,7 +1102,7 @@
       <div class="drawer-header">
         <span class="drawer-title">PLAYLISTS</span>
         <div class="drawer-header-actions">
-          <button type="button" class="btn-primary" style="padding: 6px 10px; font-size: 0.68rem;" onclick="criarNovaPlaylistPelaGaveta()">
+          <button type="button" class="btn-primary" style="padding: 6px 10px; font-size: 0.68rem;" onclick="abrirModalNovaPlaylist('gaveta')">
             + NOVA
           </button>
           <button type="button" class="btn-action-sq" style="width: 32px; height: 32px;" title="Fechar" onclick="fecharMinhasPlaylists()">
@@ -1135,11 +1139,23 @@
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-title">SALVAR NA LISTA</div>
       <div class="modal-list" id="modalPlaylistList"></div>
-      <button type="button" class="btn-primary" style="padding: 10px;" onclick="criarNovaPlaylistViaModal()">
+      <button type="button" class="btn-primary" style="padding: 10px;" onclick="abrirModalNovaPlaylist('modal')">
         + NOVA PLAYLIST
       </button>
       <button type="button" class="btn-pill muted" style="padding: 8px; justify-content: center;" onclick="fecharModalPlaylist()">Cancelar</button>
     </div>
+  </div>
+
+  <!-- Modal Criar Nova Playlist (Estilo Pobrefy) -->
+  <div class="modal-backdrop" id="newPlaylistModal" style="z-index: 70;" onclick="fecharModalNovaPlaylist()">
+    <form class="modal-card" onsubmit="confirmarNovaPlaylist(event)" onclick="event.stopPropagation()">
+      <div class="modal-title">NOVA PLAYLIST</div>
+      <input type="text" id="newPlaylistInput" placeholder="Nome da playlist..." maxlength="40" autocomplete="off">
+      <div class="modal-actions-row">
+        <button type="button" class="btn-pill muted" onclick="fecharModalNovaPlaylist()">Cancelar</button>
+        <button type="submit" class="btn-primary">Criar</button>
+      </div>
+    </form>
   </div>
 
   <audio id="audioPlayer" preload="metadata"></audio>
@@ -1155,7 +1171,7 @@
       loadingSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v3H7V2zm0 9h2v3H7v-3zM2 7h3v2H2V7zm9 0h3v2h-3V7z"/></svg>',
       dotsSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v2H7V2zm0 5h2v2H7V7zm0 5h2v2H7v-2z"/></svg>',
       closeSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M3 3h2v2H3V3zm8 0h2v2h-2V3zM5 5h2v2H5V5zm4 0h2v2H9V5zM7 7h2v2H7V7zM5 9h2v2H5V9zm4 0h2v2H9V9zm-6 2h2v2H3v-2zm8 0h2v2h-2v-2z"/></svg>',
-      playLg: '<svg class="ico ico-lg" style="margin-left: 2px;" viewBox="0 0 16 16"><path d="M4 2h2v12H4V2zm2 2h2v8H6V4zm2 2h2v4H8V6zm2 1h2v2h-2V7z"/></svg>',
+      playLg: '<svg class="ico ico-lg" style="margin-left: 3px;" viewBox="0 0 16 16"><path d="M3 2h2v12H3V2zm2 1h2v10H5V3zm2 1h2v8H7V4zm2 1h2v6H9V5zm2 1h2v4h-2V6zm2 1h1v2h-1V7z"/></svg>',
       pauseLg: '<svg class="ico ico-lg" viewBox="0 0 16 16"><path d="M3 2h4v12H3V2zm6 0h4v12H9V2z"/></svg>',
       musicNote: '<svg class="ico" viewBox="0 0 16 16"><path d="M5 2h9v10h-2V4H7v9H3V9h2V2zm6 9h3v4h-3v-4z"/></svg>',
       chevronRight: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M5 3h2v2H5V3zm2 2h2v2H7V5zm2 2h2v2H9V7zM7 9h2v2H7V9zm-2 2h2v2H5v-2z"/></svg>',
@@ -1235,6 +1251,7 @@
     let faixaAtual = null;
     let faixaMenuSelecionada = null;
     let faixaParaAdicionarModal = null;
+    let origemNovaPlaylist = 'gaveta';
     let blobUrlAtual = null;
     let baixandoIds = new Set();
     let baixandoEmLote = false;
@@ -1675,16 +1692,6 @@
       document.getElementById('playlistsDrawer').classList.remove('open');
     }
 
-    function criarNovaPlaylistPelaGaveta() {
-      const criada = criarNovaPlaylist();
-      if (criada) {
-        abaAtiva = 'pl:' + criada;
-        renderizarAbas();
-        renderizarLista();
-        fecharMinhasPlaylists();
-      }
-    }
-
     function renderizarGavetaPlaylists() {
       const container = document.getElementById('drawerPlaylistsList');
       container.innerHTML = '';
@@ -1763,16 +1770,41 @@
       });
     }
 
-    function criarNovaPlaylist() {
-      const nome = prompt('Nome da nova playlist:');
-      if (!nome) return null;
-      const limpo = nome.trim();
-      if (!limpo) return null;
+    /* Modal Estilizado para Criar Nova Playlist */
+    function abrirModalNovaPlaylist(origem) {
+      origemNovaPlaylist = origem;
+      const input = document.getElementById('newPlaylistInput');
+      input.value = '';
+      document.getElementById('newPlaylistModal').classList.add('open');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function fecharModalNovaPlaylist() {
+      document.getElementById('newPlaylistModal').classList.remove('open');
+    }
+
+    function confirmarNovaPlaylist(e) {
+      e.preventDefault();
+      const input = document.getElementById('newPlaylistInput');
+      const limpo = (input.value || '').trim();
+      if (!limpo) return;
+
       if (!biblioteca.playlists[limpo]) {
         biblioteca.playlists[limpo] = [];
         salvarBiblioteca();
       }
-      return limpo;
+
+      fecharModalNovaPlaylist();
+
+      if (origemNovaPlaylist === 'modal' && faixaParaAdicionarModal) {
+        adicionarNaPlaylist(limpo, faixaParaAdicionarModal);
+      } else {
+        abaAtiva = 'pl:' + limpo;
+        renderizarAbas();
+        renderizarLista();
+        fecharMinhasPlaylists();
+        statusNote.textContent = `> PLAYLIST "${limpo}" CRIADA!`;
+      }
     }
 
     function excluirPlaylistAtual() {
@@ -1801,7 +1833,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'modal-item';
-          btn.innerHTML = `<span>${nome}</span><span style="color: var(--green); font-family: 'Silkscreen', monospace; font-size: 0.72rem;">[${biblioteca.playlists[nome].length}]</span>`;
+          btn.innerHTML = `<span>${nome}</span><span style="color: var(--green); font-size: 0.72rem;">[${biblioteca.playlists[nome].length}]</span>`;
           btn.onclick = () => adicionarNaPlaylist(nome, faixaParaAdicionarModal);
           modalList.appendChild(btn);
         });
@@ -1813,13 +1845,6 @@
     function fecharModalPlaylist() {
       document.getElementById('playlistModal').classList.remove('open');
       faixaParaAdicionarModal = null;
-    }
-
-    function criarNovaPlaylistViaModal() {
-      const nome = criarNovaPlaylist();
-      if (nome && faixaParaAdicionarModal) {
-        adicionarNaPlaylist(nome, faixaParaAdicionarModal);
-      }
     }
 
     function adicionarNaPlaylist(nomePlaylist, item) {
@@ -2016,7 +2041,6 @@
 
       try {
         let novas = [];
-        // 1. Tenta rota /relacionadas/{id} caso exista no seu backend
         try {
           const respRel = await fetch(`${apiBaseUrl}/relacionadas/${encodeURIComponent(faixaAtual.id)}`);
           if (respRel.ok) {
@@ -2025,7 +2049,6 @@
           }
         } catch (e) {}
 
-        // 2. Fallback inteligente usando /buscar com artista ou termo original
         if (novas.length === 0) {
           const baseQuery = (faixaAtual.artista && faixaAtual.artista !== 'YouTube')
             ? `${faixaAtual.artista} mix`
@@ -2210,7 +2233,6 @@
         return;
       }
 
-      // Se chegou na última música da busca (sem shuffle), busca automaticamente mais faixas
       const chegouNoFimDaBusca = !modoAleatorio && (indiceFila >= filaAtual.length - 1) && abaAtiva === 'busca';
       if (chegouNoFimDaBusca) {
         const expandiu = await expandirFilaRadio();
