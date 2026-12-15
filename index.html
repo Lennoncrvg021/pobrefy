@@ -192,7 +192,8 @@
       gap: 8px;
     }
 
-    input[type="text"] {
+    input[type="text"],
+    input[type="password"] {
       flex: 1;
       background: var(--surface);
       border: 2px solid var(--border-light);
@@ -203,7 +204,8 @@
       outline: none;
     }
 
-    input[type="text"]:focus {
+    input[type="text"]:focus,
+    input[type="password"]:focus {
       border-color: var(--green);
     }
 
@@ -974,8 +976,10 @@
 
   <div class="api-box" id="apiBox">
     <label for="apiUrlInput">> Link do Servidor (ex: https://seu-link.ts.net)</label>
+    <input type="text" id="apiUrlInput" placeholder="https://..." autocomplete="off">
+    <label for="apiKeyInput">> Chave de acesso (peça ao dono do servidor)</label>
     <div class="search-bar">
-      <input type="text" id="apiUrlInput" placeholder="https://...">
+      <input type="password" id="apiKeyInput" placeholder="chave..." autocomplete="off">
       <button type="button" class="btn-primary" onclick="salvarApiUrl()">Salvar</button>
     </div>
 
@@ -1084,10 +1088,6 @@
   <div class="playlist-header-bar" id="playlistHeaderBar">
     <span id="playlistHeaderTitle">Lista</span>
     <div class="playlist-header-actions">
-      <button type="button" class="btn-dl-all" id="btnDlAll" onclick="baixarListaInteira()">
-        <svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M7 2h2v6h3l-4 4-4-4h3V2zm-5 11h12v2H2v-2z"/></svg>
-        Baixar Tudo
-      </button>
       <button type="button" class="btn-del-pl" id="btnDelPl" onclick="excluirPlaylistAtual()">
         <svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M6 2h4v1h3v2H3V3h3V2zM4 6h8v8H4V6zm2 2v4h1V8H6zm3 0v4h1V8H9z"/></svg>
       </button>
@@ -1180,6 +1180,7 @@
     };
 
     const STORAGE_API_URL = 'pobrefy_api_url';
+    const STORAGE_API_KEY = 'pobrefy_api_key';
     const STORAGE_LAST_TRACK = 'pobrefy_ultima_musica';
     const STORAGE_LIBRARY = 'pobrefy_biblioteca_v1';
     const STORAGE_VOLUME = 'pobrefy_volume';
@@ -1206,11 +1207,27 @@
     const listContainer = document.getElementById('listContainer');
     const playlistHeaderBar = document.getElementById('playlistHeaderBar');
     const playlistHeaderTitle = document.getElementById('playlistHeaderTitle');
-    const btnDlAll = document.getElementById('btnDlAll');
     const btnDelPl = document.getElementById('btnDelPl');
     const volumeBar = document.getElementById('volumeBar');
     const volPct = document.getElementById('volPct');
     const btnMute = document.getElementById('btnMute');
+
+    /* Escapa texto vindo do servidor/YouTube antes de ir para innerHTML (evita execução de código) */
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* Só aceita imagens http(s) ou data:image — qualquer outra coisa vira o ícone padrão */
+    function urlImagemSegura(url) {
+      const u = String(url || '').trim();
+      if (/^https?:\/\//i.test(u) || /^data:image\//i.test(u)) return u;
+      return 'pobrefy_icon.svg';
+    }
 
     function normalizarUrl(raw) {
       let url = (raw || '').trim().replace(/\/+$/, '');
@@ -1222,7 +1239,33 @@
     }
 
     let apiBaseUrl = normalizarUrl(localStorage.getItem(STORAGE_API_URL));
+    let apiKey = localStorage.getItem(STORAGE_API_KEY) || '';
+    const apiKeyInput = document.getElementById('apiKeyInput');
     apiUrlInput.value = apiBaseUrl;
+    apiKeyInput.value = apiKey;
+
+    /* Monta a URL do servidor já com a chave de acesso (vai como ?key=, que também funciona no <audio>) */
+    function apiUrl(caminho) {
+      const url = `${apiBaseUrl}${caminho}`;
+      if (!apiKey) return url;
+      return url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(apiKey);
+    }
+
+    /* Links de áudio que passam pelo próprio servidor (ex: /proxy) também precisam da chave */
+    function comChaveSeForDoServidor(url) {
+      if (!apiKey || !url || !apiBaseUrl || !String(url).startsWith(apiBaseUrl)) return url;
+      if (/[?&]key=/.test(url)) return url;
+      return url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(apiKey);
+    }
+
+    function avisoSeChaveInvalida(resp) {
+      if (resp && (resp.status === 401 || resp.status === 403)) {
+        statusNote.textContent = '> CHAVE DE ACESSO INVÁLIDA (VEJA ⚙)';
+        apiBox.classList.add('open');
+        return true;
+      }
+      return false;
+    }
 
     function verificarConfiguracaoInicialApi() {
       if (!apiBaseUrl) {
@@ -1254,7 +1297,6 @@
     let origemNovaPlaylist = 'gaveta';
     let blobUrlAtual = null;
     let baixandoIds = new Set();
-    let baixandoEmLote = false;
     let buscandoRadio = false;
     let volumeAnterior = 1;
 
@@ -1351,7 +1393,8 @@
       atualizarBotoesAtuais();
 
       try {
-        const resp = await fetch(`${apiBaseUrl}/download/${item.id}`);
+        const resp = await fetch(apiUrl(`/download/${encodeURIComponent(item.id)}`));
+        if (avisoSeChaveInvalida(resp)) throw new Error('Chave inválida');
         if (!resp.ok) throw new Error('Falha no servidor');
 
         const blob = await resp.blob();
@@ -1406,34 +1449,6 @@
       statusNote.textContent = ok
         ? '> SALVA NO CARTUCHO OFFLINE!'
         : '> ERRO AO BAIXAR. VERIFIQUE O SERVIDOR.';
-    }
-
-    async function baixarListaInteira() {
-      if (baixandoEmLote) return;
-      if (!verificarConfiguracaoInicialApi()) return;
-
-      const lista = obterListaDaAbaAtual();
-      const pendentes = lista.filter((item) => !isOffline(item.id));
-
-      if (pendentes.length === 0) {
-        statusNote.textContent = '> TODAS JÁ ESTÃO SALVAS OFFLINE!';
-        return;
-      }
-
-      baixandoEmLote = true;
-      btnDlAll.textContent = 'BAIXANDO...';
-      let salvas = 0;
-
-      for (let i = 0; i < pendentes.length; i++) {
-        const item = pendentes[i];
-        statusNote.textContent = `> [${i + 1}/${pendentes.length}] ${item.titulo}`;
-        const ok = await salvarFaixaNoCacheOffline(item);
-        if (ok) salvas++;
-      }
-
-      baixandoEmLote = false;
-      btnDlAll.innerHTML = `${SVG.downloadSm} Baixar Tudo`;
-      statusNote.textContent = `> CONCLUÍDO: ${salvas}/${pendentes.length} SALVAS!`;
     }
 
     async function obterAudioOfflineBlobUrl(id) {
@@ -1604,7 +1619,7 @@
           trackTitle.textContent = dados.titulo;
           trackArtist.textContent = dados.artista;
           if (dados.capa) {
-            coverImg.src = dados.capa;
+            coverImg.src = urlImagemSegura(dados.capa);
             coverImg.classList.remove('default-icon');
           }
           atualizarBotoesAtuais();
@@ -1644,6 +1659,9 @@
       apiBaseUrl = normalizada;
       apiUrlInput.value = apiBaseUrl;
       localStorage.setItem(STORAGE_API_URL, apiBaseUrl);
+      apiKey = (apiKeyInput.value || '').trim();
+      if (apiKey) localStorage.setItem(STORAGE_API_KEY, apiKey);
+      else localStorage.removeItem(STORAGE_API_KEY);
       streamCache.clear();
       apiBox.classList.remove('open');
       btnToggleApi.classList.remove('needs-config');
@@ -1752,10 +1770,10 @@
         card.className = 'pl-card' + (abaAtiva === idAba ? ' active-pl' : '');
         card.innerHTML = `
           <div class="pl-card-icon">
-            ${capaPrimeira ? `<img src="${capaPrimeira}" alt="">` : SVG.musicNote}
+            ${capaPrimeira ? `<img src="${esc(urlImagemSegura(capaPrimeira))}" alt="">` : SVG.musicNote}
           </div>
           <div class="pl-card-info">
-            <div class="pl-card-name">${nome}</div>
+            <div class="pl-card-name">${esc(nome)}</div>
             <div class="pl-card-count">${faixas.length} ${faixas.length === 1 ? 'faixa' : 'faixas'}</div>
           </div>
           <span style="color: var(--green);">${SVG.chevronRight}</span>
@@ -1833,7 +1851,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'modal-item';
-          btn.innerHTML = `<span>${nome}</span><span style="color: var(--green); font-size: 0.72rem;">[${biblioteca.playlists[nome].length}]</span>`;
+          btn.innerHTML = `<span>${esc(nome)}</span><span style="color: var(--green); font-size: 0.72rem;">[${biblioteca.playlists[nome].length}]</span>`;
           btn.onclick = () => adicionarNaPlaylist(nome, faixaParaAdicionarModal);
           modalList.appendChild(btn);
         });
@@ -1916,12 +1934,6 @@
         playlistHeaderBar.classList.add('show');
         playlistHeaderTitle.textContent = abaAtiva.slice(3);
         btnDelPl.style.display = 'inline-flex';
-        btnDlAll.style.display = lista.length > 0 ? 'inline-flex' : 'none';
-      } else if (abaAtiva === 'favoritos' && lista.length > 0) {
-        playlistHeaderBar.classList.add('show');
-        playlistHeaderTitle.textContent = 'Músicas Favoritas';
-        btnDelPl.style.display = 'none';
-        btnDlAll.style.display = 'inline-flex';
       } else {
         playlistHeaderBar.classList.remove('show');
       }
@@ -1942,12 +1954,12 @@
         const main = document.createElement('div');
         main.className = 'track-row-main';
         main.innerHTML = `
-          <img class="result-thumb" src="${item.capa}" alt="">
+          <img class="result-thumb" src="${esc(urlImagemSegura(item.capa))}" alt="">
           <div class="result-info">
             <div class="marquee-wrap">
-              <div class="marquee-inner result-title">${item.titulo}</div>
+              <div class="marquee-inner result-title">${esc(item.titulo)}</div>
             </div>
-            <div class="result-artist">${item.artista}</div>
+            <div class="result-artist">${esc(item.artista)}</div>
           </div>
         `;
         main.onclick = () => {
@@ -2016,7 +2028,8 @@
       renderizarLista();
 
       try {
-        const resp = await fetch(`${apiBaseUrl}/buscar?q=${encodeURIComponent(termo)}`);
+        const resp = await fetch(apiUrl(`/buscar?q=${encodeURIComponent(termo)}`));
+        if (avisoSeChaveInvalida(resp)) return;
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
 
@@ -2042,7 +2055,7 @@
       try {
         let novas = [];
         try {
-          const respRel = await fetch(`${apiBaseUrl}/relacionadas/${encodeURIComponent(faixaAtual.id)}`);
+          const respRel = await fetch(apiUrl(`/relacionadas/${encodeURIComponent(faixaAtual.id)}`));
           if (respRel.ok) {
             const dataRel = await respRel.json();
             novas = dataRel.resultados || [];
@@ -2053,7 +2066,7 @@
           const baseQuery = (faixaAtual.artista && faixaAtual.artista !== 'YouTube')
             ? `${faixaAtual.artista} mix`
             : `${ultimoTermoBuscado || faixaAtual.titulo} mix`;
-          const respBusca = await fetch(`${apiBaseUrl}/buscar?q=${encodeURIComponent(baseQuery)}`);
+          const respBusca = await fetch(apiUrl(`/buscar?q=${encodeURIComponent(baseQuery)}`));
           if (respBusca.ok) {
             const dataBusca = await respBusca.json();
             novas = dataBusca.resultados || [];
@@ -2084,7 +2097,8 @@
       if (emCache && (Date.now() - emCache.timestamp) < STREAM_CACHE_TTL_MS) {
         return emCache.data;
       }
-      const resp = await fetch(`${apiBaseUrl}/stream/${videoId}`);
+      const resp = await fetch(apiUrl(`/stream/${encodeURIComponent(videoId)}`));
+      if (avisoSeChaveInvalida(resp)) throw new Error('Chave inválida');
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const data = await resp.json();
       if (data && data.audio_url) {
@@ -2150,7 +2164,7 @@
         trackTitle.textContent = faixaAtual.titulo;
         trackArtist.textContent = faixaAtual.artista;
         if (faixaAtual.capa) {
-          coverImg.src = faixaAtual.capa;
+          coverImg.src = urlImagemSegura(faixaAtual.capa);
           coverImg.classList.remove('default-icon');
         }
         renderizarLista();
@@ -2191,19 +2205,20 @@
 
         trackTitle.textContent = faixaAtual.titulo;
         trackArtist.textContent = faixaAtual.artista;
-        coverImg.src = faixaAtual.capa;
+        coverImg.src = urlImagemSegura(faixaAtual.capa);
         coverImg.classList.remove('default-icon');
 
         renderizarLista();
         atualizarCarrosseis();
 
-        audio.src = data.audio_url;
+        audio.src = comChaveSeForDoServidor(data.audio_url);
         if (autoPlay) {
           tocar(false);
         }
         precarregarProximaFaixa();
       } catch (err) {
         streamCache.delete(item.id);
+        if (err && err.message === 'Chave inválida') return;
         statusNote.textContent = '> SEM CONEXÃO COM SERVIDOR';
       }
     }
@@ -2286,7 +2301,7 @@
           artist: faixaAtual.artista,
           album: 'Pobrefy',
           artwork: [
-            { src: faixaAtual.capa, sizes: '512x512', type: 'image/jpeg' }
+            { src: urlImagemSegura(faixaAtual.capa), sizes: '512x512', type: 'image/jpeg' }
           ]
         });
 
