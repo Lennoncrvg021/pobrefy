@@ -17,7 +17,7 @@ const SVG = {
   gripSm: '<svg class="ico ico-sm" viewBox="0 0 16 16"><path d="M3 3h10v2H3V3zm0 4h10v2H3V7zm0 4h10v2H3v-2z"/></svg>'
 };
 
-const APP_VERSAO = '3.04';
+const APP_VERSAO = '3.05';
 
 const STORAGE_API_URL = 'pobrefy_api_url';
 const STORAGE_API_KEY = 'pobrefy_api_key';
@@ -1001,10 +1001,18 @@ async function buscarNaApi(e) {
 }
 
 /* Rádio Infinita: busca mais músicas relacionadas quando a fila da busca chega ao fim */
-async function expandirFilaRadio() {
-  if (buscandoRadio || !apiBaseUrl || !faixaAtual) return false;
+/* Se a rádio já está buscando (ex.: começou antes do fim da música), espera a mesma busca */
+let radioPromessa = null;
+function expandirFilaRadio(silencioso = false) {
+  if (radioPromessa) return radioPromessa;
+  if (!apiBaseUrl || !faixaAtual) return Promise.resolve(false);
+  radioPromessa = expandirFilaRadioAgora(silencioso).finally(() => { radioPromessa = null; });
+  return radioPromessa;
+}
+
+async function expandirFilaRadioAgora(silencioso) {
   buscandoRadio = true;
-  statusNote.textContent = '> RÁDIO AUTO: BUSCANDO MAIS FAIXAS...';
+  if (!silencioso) statusNote.textContent = '> RÁDIO AUTO: BUSCANDO MAIS FAIXAS...';
 
   try {
     let novas = [];
@@ -1037,7 +1045,8 @@ async function expandirFilaRadio() {
         renderizarAbas();
         renderizarLista();
       }
-      statusNote.textContent = `> RÁDIO AUTO: +${inedita.length} FAIXAS ADICIONADAS`;
+      if (!silencioso) statusNote.textContent = `> RÁDIO AUTO: +${inedita.length} FAIXAS ADICIONADAS`;
+      if (filaEstaAberta()) renderizarFila();
       return true;
     }
   } catch (err) {} finally {
@@ -1086,17 +1095,49 @@ function calcularProximoIndice(registrarHistorico = false) {
 
 let proximoIndicePrecalculado = -1;
 
+/* Pede ao servidor para já baixar o começo do áudio da próxima música (uma vez por música) */
+let preparadoNoServidor = null;
+function prepararNoServidor(id) {
+  if (!id || preparadoNoServidor === id) return;
+  preparadoNoServidor = id;
+  fetch(apiUrl(`/preparar/${encodeURIComponent(id)}`)).catch(() => {});
+}
+
+let radioAdiantadaPara = null; // música para a qual a rádio já foi buscada antes do fim
+
 function precarregarProximaFaixa() {
-  if (!apiBaseUrl || filaAtual.length <= 1) return;
+  if (!apiBaseUrl || filaAtual.length === 0) return;
+
+  // Última música da busca: já busca as relacionadas agora, e não só quando ela acabar
+  const noFimDaBusca = !modoAleatorio && abaAtiva === 'busca' && indiceFila >= filaAtual.length - 1;
+  if (noFimDaBusca) {
+    if (faixaAtual && radioAdiantadaPara !== faixaAtual.id) {
+      radioAdiantadaPara = faixaAtual.id;
+      expandirFilaRadio(true).then((ok) => {
+        if (ok) {
+          proximoIndicePrecalculado = -1;
+          precarregarProximaFaixa();
+        }
+      });
+    }
+    return;
+  }
+
+  if (filaAtual.length <= 1) return;
   if (proximoIndicePrecalculado < 0 || proximoIndicePrecalculado >= filaAtual.length) {
     proximoIndicePrecalculado = calcularProximoIndice(false);
   }
   const proxima = filaAtual[proximoIndicePrecalculado];
   if (!proxima || !proxima.id || isOffline(proxima.id)) return;
-  if (streamCache.has(proxima.id) || preloadEmAndamento.has(proxima.id)) return;
+  if (streamCache.has(proxima.id)) {
+    prepararNoServidor(proxima.id);
+    return;
+  }
+  if (preloadEmAndamento.has(proxima.id)) return;
 
   preloadEmAndamento.add(proxima.id);
   buscarDadosStreamComCache(proxima.id)
+    .then(() => prepararNoServidor(proxima.id))
     .catch(() => {})
     .finally(() => preloadEmAndamento.delete(proxima.id));
 }

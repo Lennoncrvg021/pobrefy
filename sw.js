@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pobrefy-v3.04';
+const CACHE_NAME = 'pobrefy-v3.05';
 // Cache das músicas baixadas offline (gravado pelo index.html). NUNCA pode ser apagado na atualização.
 const OFFLINE_CACHE_NAME = 'pobrefy-offline-audio';
 // Capas das músicas e a fonte pixelada, para aparecerem sem internet. Também não são apagados na atualização.
@@ -8,7 +8,7 @@ const MAX_CAPAS = 300;
 
 const CACHES_PERMANENTES = [CACHE_NAME, OFFLINE_CACHE_NAME, CAPAS_CACHE_NAME, FONTES_CACHE_NAME];
 const ASSETS = [
-  './', './index.html', './estilo.css?v=3.04', './app.js?v=3.04', './manifest.json', './pobrefy_icon.svg',
+  './', './index.html', './estilo.css?v=3.05', './app.js?v=3.05', './manifest.json', './pobrefy_icon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
 
